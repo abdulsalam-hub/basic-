@@ -343,3 +343,121 @@
 .featured-business-body button:hover{text-decoration:underline}
 @media(max-width:900px){.featured-business-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.featured-section{padding:42px 21px 20px}.featured-business-grid{gap:10px}.featured-business-image{height:105px}.featured-business-body{padding:11px}.featured-business-body h3{font-size:13px}.featured-business-body p{font-size:9px;min-height:45px}}
+
+/* NaijaShelf public directory cards — editorial image-led layout */
+.business-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:22px;
+  align-items:stretch;
+}
+.business-card{
+  display:flex;flex-direction:column;min-width:0;overflow:hidden;
+  border:1px solid #e6e9df;border-radius:18px;background:#fff;
+  box-shadow:0 5px 22px rgba(38,60,45,.045);
+  transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease;
+}
+.business-card:hover{
+  transform:translateY(-5px);border-color:#d7e1ce;
+  box-shadow:0 18px 38px rgba(38,60,45,.105);
+}
+.card-art{
+  height:190px;min-height:190px;flex:0 0 190px;
+  background-color:#e8eee1;
+}
+.card-art:before,.card-art:after{border-color:rgba(255,255,255,.48)}
+.card-monogram{font-size:52px;letter-spacing:-4px}
+.card-tag{
+  left:14px;bottom:13px;max-width:72%;
+  padding:7px 10px;border:1px solid rgba(255,255,255,.72);
+  border-radius:30px;background:rgba(255,250,240,.92);
+  backdrop-filter:blur(8px);font-size:9px;font-weight:700;
+}
+.card-demo{
+  top:13px;right:13px;padding:6px 9px;border-radius:30px;
+  background:rgba(255,255,255,.9);font-size:8px;font-weight:800;
+}
+.card-content{
+  display:flex;flex:1;flex-direction:column;
+  min-width:0;padding:19px 19px 17px;
+}
+.card-meta{
+  align-items:center;flex-wrap:wrap;gap:6px;
+  min-height:20px;color:#818b7b;font-size:10px;
+}
+.card-meta svg{flex:0 0 auto}
+.card-content h3{
+  margin:10px 0 7px;color:#2c3d30;
+  font-size:18px;line-height:1.3;letter-spacing:-.55px;
+  overflow-wrap:anywhere;
+}
+.card-content p{
+  min-height:0;margin:0;color:#788174;
+  font-size:12px;line-height:1.7;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
+}
+.product-tags{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:13px;
+  color:#66745e;font-size:9px;line-height:1.5;
+}
+.product-tags span{
+  display:inline-flex;align-items:center;padding:6px 9px;
+  border:1px solid #e9eee4;border-radius:30px;background:#f7f9f4;
+}
+.card-actions{
+  display:grid;gap:8px;margin-top:auto;padding-top:17px;
+}
+.card-actions .profile-view-link{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  width:100%;min-height:39px;margin:0;padding:0 12px;
+  border:1px solid #dfe7d8;border-radius:9px;background:#f7f9f4;
+  color:#4d6842;font-size:10px;font-weight:800;
+  transition:background .2s,border-color .2s;
+}
+.card-actions .profile-view-link:hover{background:#edf3e7;border-color:#cbd9c0}
+.seller-contact{
+  min-height:44px;padding:0 15px;border-radius:10px;
+  background:#294631;font-size:11px;box-shadow:0 5px 13px rgba(41,70,49,.11);
+}
+.seller-contact:hover{background:#385942}
+.preview-note{
+  padding:11px 0 0;border-top:1px solid #edf0e9;
+  color:#8a9284;font-size:10px;
+}
+.business-card :is(button,a):focus-visible{
+  outline:3px solid rgba(126,151,99,.42);outline-offset:3px;
+}
+.featured-business-card{
+  border-radius:17px;box-shadow:0 8px 25px rgba(38,60,45,.065);
+  transition:transform .22s,box-shadow .22s,border-color .22s;
+}
+.featured-business-card:hover{
+  transform:translateY(-4px);border-color:#d5e0ca;
+  box-shadow:0 17px 34px rgba(38,60,45,.11);
+}
+.featured-business-image{height:165px}
+.featured-business-body{padding:17px}
+.featured-business-body h3{font-size:17px}
+.featured-business-body p{font-size:11px}
+.featured-business-body button{font-size:11px}
+@media(max-width:900px){
+  .business-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .card-art{height:175px;min-height:175px;flex-basis:175px}
+}
+@media(max-width:680px){
+  .business-grid{grid-template-columns:1fr;gap:15px}
+  .business-card{display:flex;flex-direction:column;border-radius:15px}
+  .card-art{height:165px;min-height:165px;flex:0 0 165px}
+  .card-monogram{font-size:45px}
+  .card-content{padding:16px;min-height:0}
+  .card-content h3{font-size:17px}
+  .card-content p{font-size:11px;line-height:1.65}
+  .card-meta{font-size:9px}
+  .product-tags{font-size:9px;margin-top:11px}
+  .card-tag{left:12px;bottom:12px;max-width:76%;font-size:8px}
+  .card-demo{right:12px;top:12px;font-size:7px}
+  .seller-contact{min-height:42px;font-size:11px}
+  .card-actions{padding-top:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .business-card,.featured-business-card{transition:none}
+}
