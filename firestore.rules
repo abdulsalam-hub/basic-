@@ -207,8 +207,12 @@ service cloud.firestore {
           request.resource.data.status == 'pending' &&
           request.resource.data.createdAt is timestamp &&
           (
-            request.auth.uid == reviewId ||
             (
+              request.auth.uid == reviewId &&
+              !request.resource.data.keys().hasAny(['invitationId', 'reviewSource'])
+            ) ||
+            (
+              request.auth.uid != reviewId &&
               request.resource.data.invitationId == reviewId &&
               request.resource.data.reviewSource == 'seller_invitation' &&
               exists(/databases/$(database)/documents/reviewInvitations/$(reviewId)) &&
