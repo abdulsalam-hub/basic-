@@ -23,6 +23,10 @@
     {
       "source": "/business/:path*",
       "destination": "/index.html"
+    },
+    {
+      "source": "/review/:path*",
+      "destination": "/index.html"
     }
   ]
 }
