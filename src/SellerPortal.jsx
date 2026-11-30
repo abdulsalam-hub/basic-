@@ -9,6 +9,7 @@ import {
 import { ArrowLeft, LogOut, MailCheck, Store, ShieldCheck } from 'lucide-react';
 import { auth, db } from './firebase.js';
 import './seller.css';
+import SellerFeatures from './SellerFeatures.jsx';
 
 const clean = value => String(value || '').trim();
 const sellerDays = [['monday','Monday'],['tuesday','Tuesday'],['wednesday','Wednesday'],['thursday','Thursday'],['friday','Friday'],['saturday','Saturday'],['sunday','Sunday']];
@@ -274,6 +275,7 @@ export default function SellerPortal() {
             <div className="seller-business-actions"><a href={'/business/'+encodeURIComponent(item.id)}>View public profile</a><button type="button" onClick={()=>beginEdit(item)}>Edit profile</button></div>
           </article>)}</div> : <p className="seller-muted">No business has been linked to this account yet.</p>}
         </section>
+        <SellerFeatures user={user} businesses={ownedBusinesses}/>
         <section className="seller-section seller-analytics-section">
           <div className="seller-editor-heading"><div><span className="seller-kicker">BUSINESS INSIGHTS</span><h2>Performance analytics</h2><p className="seller-muted">Daily activity and the last seven days for each linked listing.</p></div><button type="button" className="seller-secondary seller-refresh-analytics" onClick={()=>setAnalyticsRefresh(value=>value+1)}>Refresh</button></div>
           {analyticsLoading&&<p className="seller-muted">Loading your business performance…</p>}
