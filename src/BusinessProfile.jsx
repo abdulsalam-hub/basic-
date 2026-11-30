@@ -146,7 +146,7 @@ function PublicCatalogue({ business }) {
   const money = value => Number(value) > 0
     ? new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(Number(value))
     : 'Contact for price';
-  const phone = String(business.whatsapp || business.phone || '').replace(/\\D/g, '').replace(/^0/, '234');
+  const phone = String(business.whatsapp || business.phone || '').replace(/\D/g, '').replace(/^0/, '234');
   const contactUrl = phone ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Hello ' + business.name + ', I found your listing on NaijaShelf and would like to ask about an item in your catalogue.') : '';
 
   return <article className="profile-panel profile-catalogue-panel">
