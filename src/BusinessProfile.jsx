@@ -103,6 +103,7 @@ function CustomerReviews({ business }) {
       <strong>{reviews.length ? average.toFixed(1) : '—'}</strong>
       <div><div className="review-stars" aria-label={reviews.length ? average.toFixed(1)+' out of 5 stars' : 'No ratings yet'}>{[1,2,3,4,5].map(n=><Star key={n} size={17} fill={n<=Math.round(average)?'currentColor':'none'}/>)}</div><span>{reviews.length} {reviews.length===1?'published review':'published reviews'}</span></div>
     </div>
+    <a className="profile-all-reviews-link" href={'/business/' + encodeURIComponent(business.id) + '/reviews'}>See all customer reviews <ArrowUpRight size={14}/></a>
     {reviews.length ? <div className="review-list">{reviews.map(review=><div className="review-item" key={review.id}>
       <div className="review-item-top"><b>{review.reviewerName}</b><span className="review-stars">{[1,2,3,4,5].map(n=><Star key={n} size={12} fill={n<=Number(review.rating)?'currentColor':'none'}/>)}</span></div>
       <p>{review.comment}</p>
@@ -126,6 +127,45 @@ function CustomerReviews({ business }) {
 }
 
 
+
+function PublicCatalogue({ business }) {
+  const [items, setItems] = useState([]);
+  useEffect(() => onSnapshot(
+    query(
+      collection(db, 'businesses', business.id, 'catalogueItems'),
+      where('status', '==', 'published')
+    ),
+    snapshot => setItems(snapshot.docs.map(item => ({ id: item.id, ...item.data() }))),
+    error => {
+      if (error.code !== 'permission-denied') console.warn('Public catalogue unavailable:', error);
+      setItems([]);
+    }
+  ), [business.id]);
+
+  if (!items.length) return null;
+  const money = value => Number(value) > 0
+    ? new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(Number(value))
+    : 'Contact for price';
+  const phone = String(business.whatsapp || business.phone || '').replace(/\\D/g, '').replace(/^0/, '234');
+  const contactUrl = phone ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Hello ' + business.name + ', I found your listing on NaijaShelf and would like to ask about an item in your catalogue.') : '';
+
+  return <article className="profile-panel profile-catalogue-panel">
+    <span className="profile-kicker">AVAILABLE NOW</span>
+    <h2>Products & services</h2>
+    <p className="profile-catalogue-intro">Explore selected products and services published by this seller.</p>
+    <div className="public-catalogue-grid">{items.map(item => <article className="public-catalogue-card" key={item.id}>
+      <img src={item.imageUrl} alt={item.name} loading="lazy" decoding="async"/>
+      <div className="public-catalogue-body">
+        <span className="public-catalogue-type">{item.type === 'service' ? 'SERVICE' : 'PRODUCT'}</span>
+        <h3>{item.name}</h3>
+        <strong>{money(item.priceNaira)}</strong>
+        <p>{item.description}</p>
+        <small><MapPin size={12}/>{item.location}</small>
+        {contactUrl && <a href={contactUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={14}/> Enquire on WhatsApp</a>}
+      </div>
+    </article>)}</div>
+  </article>;
+}
 
 function OwnershipVerification({business}) {
  const [requesterName,setRequesterName]=useState('');
@@ -227,7 +267,7 @@ function ListingReport({ business }) {
   </div>;
 }
 
-export default function BusinessProfile({ id, onBack }) {
+export default function BusinessProfile({ id, onBack, reviewsOnly = false }) {
   const [business, setBusiness] = useState(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -354,7 +394,7 @@ export default function BusinessProfile({ id, onBack }) {
 
   return <main className="business-profile-page">
     <header className="profile-header">
-      <button className="profile-back" onClick={onBack}><ArrowLeft size={17}/> Back to directory</button>
+      <button className="profile-back" onClick={onBack}><ArrowLeft size={17}/> {reviewsOnly ? "Back to business" : "Back to directory"}</button>
       <a className="brand" href="/" onClick={e=>{e.preventDefault();onBack()}}><span className="brand-mark"><Store size={19}/></span><span>naija<span className="brand-light">shelf</span><i>.</i></span></a>
       <button className="profile-share" onClick={shareProfile}><Share2 size={16}/> Share</button>
     </header>
@@ -368,16 +408,20 @@ export default function BusinessProfile({ id, onBack }) {
         </div>
       </div>
     </section>
-    <div className="profile-layout">
+    <div className={reviewsOnly ? "profile-layout reviews-only-layout" : "profile-layout"}>
       <section className="profile-main-content">
+        {reviewsOnly ? <CustomerReviews business={business}/> : <>
+
         <article className="profile-panel"><span className="profile-kicker">ABOUT THE BUSINESS</span><h2>Get to know {business.name}</h2><p>{business.description || 'Discover this local business on NaijaShelf. Contact the seller directly to learn more about its products and services.'}</p><small className="profile-freshness">{business.lastConfirmedAt?.toDate ? 'Business details last confirmed on ' + business.lastConfirmedAt.toDate().toLocaleDateString() : 'Business details have not yet been independently reconfirmed by NaijaShelf.'}</small></article>
         <article className="profile-panel"><span className="profile-kicker">WHAT THEY OFFER</span><h2>Products & services</h2>
           {Array.isArray(business.products) && business.products.length ? <div className="profile-products">{business.products.map((product,index)=><span key={index}><ShoppingBag size={15}/>{typeof product === 'string' ? product : product.name || product.title || 'Offering'}</span>)}</div> : <p>Contact the business to ask about available products and services.</p>}
         </article>
         <article className="profile-panel"><span className="profile-kicker">FIND THE BUSINESS</span><h2>Location</h2><p className="profile-location"><MapPin size={17}/>{business.address || business.location || business.city || 'Location not provided'}</p></article>
         {hours && <article className="profile-panel"><span className="profile-kicker">WHEN TO VISIT</span><h2><Clock3 size={19}/> Opening hours</h2><div className="business-hours-list">{dayNames.map(([key,label])=>{const day=hours[key]||{};return <div className="business-hours-row" key={key}><b>{label}</b><span>{day.closed?'Closed':day.open&&day.close?timeLabel(day.open)+' – '+timeLabel(day.close):'Hours not set'}</span></div>})}</div></article>}
+        <PublicCatalogue business={business}/>
         <OwnershipVerification business={business}/>
         <CustomerReviews business={business}/>
+        </>}
       </section>
       <aside className="profile-sidebar"><div className="profile-contact-card"><span className="profile-kicker">CONNECT WITH THE SELLER</span><h2>Ready to make an enquiry?</h2><p>Contact the business directly to ask questions, check availability or learn more.</p>
         {contactUrl ? <a className="profile-whatsapp" href={contactUrl} onClick={()=>recordBusinessEvent(business.id,"whatsapp_click")} target="_blank" rel="noopener noreferrer"><MessageCircle size={18}/> Chat on WhatsApp <ArrowUpRight size={16}/></a> : <p className="profile-muted">WhatsApp contact has not been provided.</p>}
