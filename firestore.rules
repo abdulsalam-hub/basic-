@@ -5,6 +5,13 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.admin == true;
     }
 
+    function hasActiveCatalogueSubscription(businessId) {
+      return exists(/databases/$(database)/documents/businessSubscriptions/$(businessId)) &&
+        get(/databases/$(database)/documents/businessSubscriptions/$(businessId)).data.status == 'active' &&
+        get(/databases/$(database)/documents/businessSubscriptions/$(businessId)).data.expiresAt is timestamp &&
+        get(/databases/$(database)/documents/businessSubscriptions/$(businessId)).data.expiresAt > request.time;
+    }
+
     function isLinkedSeller(businessId) {
       return request.auth != null &&
         exists(/databases/$(database)/documents/businessOwnership/$(businessId)) &&
@@ -74,6 +81,97 @@ service cloud.firestore {
         allow update, delete: if false;
       }
 
+      // Seller catalogue items are public only while the business subscription is active.
+      match /catalogueItems/{itemId} {
+        allow get, list: if isAdmin() || isLinkedSeller(businessId) || (
+          get(/databases/$(database)/documents/businesses/$(businessId)).data.status == 'approved' &&
+          hasActiveCatalogueSubscription(businessId) &&
+          resource.data.status == 'published'
+        );
+
+        allow create: if request.auth != null &&
+          isLinkedSeller(businessId) &&
+          hasActiveCatalogueSubscription(businessId) &&
+          get(/databases/$(database)/documents/businesses/$(businessId)).data.status == 'approved' &&
+          request.resource.data.keys().hasOnly([
+            'businessId', 'sellerUid', 'name', 'type', 'description',
+            'priceNaira', 'location', 'imageUrl', 'status', 'createdAt',
+            'updatedAt', 'updatedBy'
+          ]) &&
+          request.resource.data.keys().hasAll([
+            'businessId', 'sellerUid', 'name', 'type', 'description',
+            'priceNaira', 'location', 'imageUrl', 'status', 'createdAt',
+            'updatedAt', 'updatedBy'
+          ]) &&
+          request.resource.data.businessId == businessId &&
+          request.resource.data.sellerUid == request.auth.uid &&
+          request.resource.data.name is string &&
+          request.resource.data.name.size() >= 2 &&
+          request.resource.data.name.size() <= 100 &&
+          request.resource.data.type in ['product', 'service'] &&
+          request.resource.data.description is string &&
+          request.resource.data.description.size() >= 10 &&
+          request.resource.data.description.size() <= 700 &&
+          request.resource.data.priceNaira is number &&
+          request.resource.data.priceNaira >= 0 &&
+          request.resource.data.priceNaira <= 100000000000 &&
+          request.resource.data.location is string &&
+          request.resource.data.location.size() >= 2 &&
+          request.resource.data.location.size() <= 160 &&
+          request.resource.data.imageUrl is string &&
+          request.resource.data.imageUrl.size() >= 10 &&
+          request.resource.data.imageUrl.size() <= 1000 &&
+          request.resource.data.status == 'published' &&
+          request.resource.data.createdAt is timestamp &&
+          request.resource.data.updatedAt is timestamp &&
+          request.resource.data.updatedBy == request.auth.uid;
+
+        allow update: if isAdmin() || (
+          request.auth != null &&
+          isLinkedSeller(businessId) &&
+          (
+            (
+              hasActiveCatalogueSubscription(businessId) &&
+              request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'name', 'type', 'description', 'priceNaira',
+                'location', 'imageUrl', 'status', 'updatedAt', 'updatedBy'
+              ]) &&
+              request.resource.data.name is string &&
+              request.resource.data.name.size() >= 2 &&
+              request.resource.data.name.size() <= 100 &&
+              request.resource.data.type in ['product', 'service'] &&
+              request.resource.data.description is string &&
+              request.resource.data.description.size() >= 10 &&
+              request.resource.data.description.size() <= 700 &&
+              request.resource.data.priceNaira is number &&
+              request.resource.data.priceNaira >= 0 &&
+              request.resource.data.priceNaira <= 100000000000 &&
+              request.resource.data.location is string &&
+              request.resource.data.location.size() >= 2 &&
+              request.resource.data.location.size() <= 160 &&
+              request.resource.data.imageUrl is string &&
+              request.resource.data.imageUrl.size() >= 10 &&
+              request.resource.data.imageUrl.size() <= 1000 &&
+              request.resource.data.status == 'published' &&
+              request.resource.data.updatedAt is timestamp &&
+              request.resource.data.updatedBy == request.auth.uid
+            ) ||
+            (
+              !hasActiveCatalogueSubscription(businessId) &&
+              request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'status', 'updatedAt', 'updatedBy'
+              ]) &&
+              request.resource.data.status == 'hidden' &&
+              request.resource.data.updatedAt is timestamp &&
+              request.resource.data.updatedBy == request.auth.uid
+            )
+          )
+        );
+
+        // Sellers may remove their own items even after a subscription expires.
+        allow delete: if isAdmin() || isLinkedSeller(businessId);
+      }
+
       match /reviews/{reviewId} {
         allow read: if isAdmin() || (
           resource.data.status == 'approved' &&
@@ -81,12 +179,12 @@ service cloud.firestore {
         );
 
         allow create: if request.auth != null &&
-          request.auth.uid == reviewId &&
           !exists(/databases/$(database)/documents/businesses/$(businessId)/reviews/$(reviewId)) &&
           get(/databases/$(database)/documents/businesses/$(businessId)).data.status == 'approved' &&
           request.resource.data.keys().hasOnly([
             'uid', 'businessId', 'businessName', 'reviewerName',
-            'rating', 'comment', 'status', 'createdAt'
+            'rating', 'comment', 'status', 'createdAt',
+            'invitationId', 'reviewSource'
           ]) &&
           request.resource.data.keys().hasAll([
             'uid', 'businessId', 'businessName', 'reviewerName',
@@ -107,7 +205,18 @@ service cloud.firestore {
           request.resource.data.comment.size() >= 10 &&
           request.resource.data.comment.size() <= 700 &&
           request.resource.data.status == 'pending' &&
-          request.resource.data.createdAt is timestamp;
+          request.resource.data.createdAt is timestamp &&
+          (
+            request.auth.uid == reviewId ||
+            (
+              request.resource.data.invitationId == reviewId &&
+              request.resource.data.reviewSource == 'seller_invitation' &&
+              exists(/databases/$(database)/documents/reviewInvitations/$(reviewId)) &&
+              get(/databases/$(database)/documents/reviewInvitations/$(reviewId)).data.businessId == businessId &&
+              get(/databases/$(database)/documents/reviewInvitations/$(reviewId)).data.status == 'open' &&
+              get(/databases/$(database)/documents/reviewInvitations/$(reviewId)).data.expiresAt > request.time
+            )
+          );
 
         allow update: if isAdmin() &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -294,5 +403,64 @@ service cloud.firestore {
 
       allow delete: if isAdmin();
     }
+
+    // Subscription records can be read by the linked seller but only trusted server code writes them.
+    match /businessSubscriptions/{businessId} {
+      allow get: if isAdmin() || isLinkedSeller(businessId);
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // One-time customer review invitations issued by a linked seller.
+    match /reviewInvitations/{token} {
+      allow create: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.resource.data.keys().hasOnly([
+          'businessId', 'businessName', 'sellerUid', 'customerLabel',
+          'status', 'createdAt', 'expiresAt'
+        ]) &&
+        request.resource.data.keys().hasAll([
+          'businessId', 'businessName', 'sellerUid', 'customerLabel',
+          'status', 'createdAt', 'expiresAt'
+        ]) &&
+        request.resource.data.businessId is string &&
+        request.resource.data.businessId.size() >= 1 &&
+        request.resource.data.businessId.size() <= 128 &&
+        isLinkedSeller(request.resource.data.businessId) &&
+        get(/databases/$(database)/documents/businesses/$(request.resource.data.businessId)).data.status == 'approved' &&
+        request.resource.data.businessName is string &&
+        request.resource.data.businessName.size() >= 2 &&
+        request.resource.data.businessName.size() <= 100 &&
+        request.resource.data.sellerUid == request.auth.uid &&
+        request.resource.data.customerLabel is string &&
+        request.resource.data.customerLabel.size() <= 60 &&
+        request.resource.data.status == 'open' &&
+        request.resource.data.createdAt is timestamp &&
+        request.resource.data.expiresAt is timestamp &&
+        request.resource.data.expiresAt > request.time;
+
+      allow get: if isAdmin() ||
+        (request.auth != null && resource.data.sellerUid == request.auth.uid) ||
+        (resource.data.status == 'open' && resource.data.expiresAt > request.time);
+
+      allow list: if isAdmin() ||
+        (request.auth != null && resource.data.sellerUid == request.auth.uid);
+
+      // The invitation can only be consumed together with its matching review document.
+      allow update: if request.auth != null &&
+        resource.data.status == 'open' &&
+        resource.data.expiresAt > request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'usedAt', 'reviewerUid'
+        ]) &&
+        request.resource.data.status == 'used' &&
+        request.resource.data.usedAt is timestamp &&
+        request.resource.data.reviewerUid == request.auth.uid &&
+        getAfter(/databases/$(database)/documents/businesses/$(resource.data.businessId)/reviews/$(token)).data.invitationId == token &&
+        getAfter(/databases/$(database)/documents/businesses/$(resource.data.businessId)/reviews/$(token)).data.uid == request.auth.uid;
+
+      allow delete: if isAdmin();
+    }
+
   }
 }
