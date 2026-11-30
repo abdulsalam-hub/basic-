@@ -54,3 +54,152 @@
 @media(max-width:700px){
  .seller-page .seller-portal-card{max-width:none;width:100%;padding:20px 16px}
 }
+
+/* NaijaShelf seller workspace — refined dashboard system */
+.seller-page{
+  padding-top:clamp(22px,4vw,44px);
+  background:
+    radial-gradient(circle at 8% 4%,rgba(220,233,194,.38),transparent 27rem),
+    radial-gradient(circle at 95% 22%,rgba(235,226,204,.42),transparent 25rem),
+    #f5f6f1;
+}
+.seller-page .seller-back{
+  max-width:1160px;
+  margin-bottom:16px;
+  color:#68775e;
+  font-size:12px;
+  font-weight:700;
+}
+.seller-page .seller-portal-card{
+  max-width:1160px;
+  padding:clamp(22px,4vw,46px);
+  border:1px solid rgba(222,228,214,.9);
+  border-radius:24px;
+  box-shadow:0 24px 70px rgba(35,52,37,.075);
+}
+.seller-page .seller-brand{
+  align-items:center;
+  gap:12px;
+  padding-bottom:22px;
+  margin-bottom:30px;
+  border-bottom:1px solid #edf0e8;
+  font-size:23px;
+}
+.seller-page .seller-brand>span{
+  width:42px;height:42px;border-radius:13px;
+  background:#e6edd9;color:#35513a;
+}
+.seller-page .seller-kicker{font-size:9px;letter-spacing:.16em}
+.seller-page .seller-dashboard-head{
+  align-items:center;
+  padding:clamp(20px,3.5vw,34px);
+  border:1px solid #e4eadb;
+  border-radius:19px;
+  background:linear-gradient(125deg,#f7f9f2 0%,#fff 72%);
+}
+.seller-page .seller-dashboard-head h1{
+  margin:11px 0 7px;
+  font-size:clamp(26px,3.4vw,38px);
+  letter-spacing:-1.4px;
+}
+.seller-page .seller-dashboard-head .seller-intro{
+  max-width:620px;margin:0;font-size:13px;
+}
+.seller-page .seller-signout{
+  min-height:40px;padding:0 15px;border-radius:10px;
+  color:#485b43;background:#fff;border-color:#dfe6d8;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.seller-page .seller-signout:hover{background:#f5f8f1;border-color:#cbd8c0;transform:translateY(-1px)}
+.seller-page .seller-overview{
+  margin-top:22px;padding:24px;
+  border:1px solid #e2e9d9;border-radius:18px;
+  background:linear-gradient(135deg,#f0f5e8,#f9fbf6 72%);
+}
+.seller-page .seller-overview-heading h2{
+  margin:9px 0 5px;font-size:22px;letter-spacing:-.6px;
+}
+.seller-page .seller-overview-heading p{font-size:12px}
+.seller-page .seller-stat-grid{gap:12px;margin-top:21px}
+.seller-page .seller-stat-grid article{
+  padding:17px;border:1px solid #e8ece2;border-radius:13px;
+  background:rgba(255,255,255,.88);
+  box-shadow:0 4px 14px rgba(43,61,41,.035);
+}
+.seller-page .seller-stat-grid article span{font-size:10px;color:#737e6d}
+.seller-page .seller-stat-grid article b{font-size:30px;letter-spacing:-1px}
+.seller-page .seller-stat-grid article small{font-size:9px}
+.seller-page .seller-section{
+  margin-top:30px;padding-top:27px;border-color:#ecefe8;
+}
+.seller-page .seller-section>h2,
+.seller-page .seller-editor-heading h2{
+  font-size:21px;letter-spacing:-.55px;
+}
+.seller-page .seller-section>.seller-muted{max-width:760px;font-size:12px}
+.seller-page .seller-business-list{gap:12px;margin-top:15px}
+.seller-page .seller-business-list article{
+  padding:16px;border:1px solid #e7ebe2;border-radius:14px;
+  background:#fff;box-shadow:0 4px 15px rgba(40,58,39,.035);
+  transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+.seller-page .seller-business-list article:hover{
+  border-color:#d4dfc9;box-shadow:0 10px 24px rgba(40,58,39,.07);transform:translateY(-1px);
+}
+.seller-page .seller-business-logo{width:52px;height:52px;flex-basis:52px;border-radius:13px}
+.seller-page .seller-business-identity b{font-size:13px}
+.seller-page .seller-business-identity span{font-size:11px}
+.seller-page .seller-business-actions{gap:8px}
+.seller-page .seller-business-actions a,
+.seller-page .seller-business-actions button{
+  min-height:38px;padding:0 13px;border-radius:9px;font-size:10px;
+}
+.seller-page .seller-business-actions a{background:#f4f7ef;border-color:#e1e9d8}
+.seller-page .seller-business-actions button{border-color:#e3e8df;color:#596751}
+.seller-page .seller-business-actions a:hover,
+.seller-page .seller-business-actions button:hover{background:#eaf1e1;border-color:#cedbc2}
+.seller-page .seller-analytics-card{
+  padding:20px;border:1px solid #e6ebe1;border-radius:15px;
+  box-shadow:0 4px 16px rgba(40,58,39,.035);
+}
+.seller-page .seller-analytics-metrics>div{padding:14px;border:1px solid #edf0e9;background:#f8faf6;border-radius:11px}
+.seller-page .seller-analytics-metrics b{font-size:25px}
+.seller-page .seller-profile-form>button,
+.seller-page .seller-form>button,
+.seller-page .seller-primary{
+  min-height:48px;border-radius:10px;background:#294631;
+  box-shadow:0 6px 14px rgba(41,70,49,.12);
+  transition:background .2s,transform .2s,box-shadow .2s;
+}
+.seller-page .seller-profile-form>button:hover,
+.seller-page .seller-form>button:hover,
+.seller-page .seller-primary:hover{background:#385942;transform:translateY(-1px);box-shadow:0 9px 18px rgba(41,70,49,.16)}
+.seller-page .seller-form input,
+.seller-page .seller-form select,
+.seller-page .seller-profile-form textarea{border-radius:9px;min-height:46px}
+.seller-page .seller-request{padding:15px;border-radius:12px;background:#fbfcf9}
+.seller-page .seller-footnote{font-size:10px;margin-top:17px;color:#899184}
+.seller-page :is(button,a,input,select,textarea):focus-visible{
+  outline:3px solid rgba(126,151,99,.38);outline-offset:3px;
+}
+@media(max-width:700px){
+  .seller-page{padding-top:15px}
+  .seller-page .seller-portal-card{padding:20px 16px;border-radius:17px}
+  .seller-page .seller-brand{margin-bottom:22px;padding-bottom:18px}
+  .seller-page .seller-dashboard-head{padding:19px;border-radius:15px}
+  .seller-page .seller-overview{padding:17px;border-radius:15px}
+  .seller-page .seller-stat-grid{gap:7px}
+  .seller-page .seller-stat-grid article{padding:11px 8px;border-radius:10px}
+  .seller-page .seller-stat-grid article b{font-size:24px}
+  .seller-page .seller-business-list article{padding:13px;border-radius:12px}
+  .seller-page .seller-business-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seller-page .seller-business-actions a,
+  .seller-page .seller-business-actions button{width:100%;white-space:normal;text-align:center}
+  .seller-page .seller-analytics-card{padding:13px}
+}
+@media(max-width:390px){
+  .seller-page .seller-business-actions{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .seller-page *{scroll-behavior:auto!important;transition:none!important}
+}
