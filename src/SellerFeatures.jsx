@@ -77,6 +77,7 @@ export default function SellerFeatures({ user, businesses }) {
       setWorking('verify');
       setError('');
       setNotice('Confirming your Paystack payment…');
+      let verified = false;
       try {
         const idToken = await user.getIdToken();
         const response = await fetch('/api/catalogue-verify', {
@@ -87,13 +88,17 @@ export default function SellerFeatures({ user, businesses }) {
         const result = await response.json();
         if (!response.ok || !result.success) throw new Error(result.error || 'Payment verification failed.');
         if (!active) return;
+        verified = true;
         setBusinessId(result.businessId);
         setNotice('Payment confirmed. Your product and service catalogue is now active for 30 days.');
       } catch (err) {
-        if (active) setError(err.message || 'Could not verify your payment. Please contact NaijaShelf support with your payment reference.');
+        if (active) {
+          setNotice('');
+          setError(err.message || 'Could not verify your payment. Please contact NaijaShelf support with your payment reference.');
+        }
       } finally {
         if (active) setWorking('');
-        window.history.replaceState({}, '', '/seller');
+        if (verified) window.history.replaceState({}, '', '/seller');
       }
     })();
     return () => { active = false; };
@@ -325,7 +330,7 @@ export default function SellerFeatures({ user, businesses }) {
           })}
         </div>
       </div> : <div className="seller-feature-panel">
-        <div className="seller-feature-heading"><div><span className="seller-kicker">SELLER CATALOGUE</span><h3>Your products & services</h3><p>Publish images, descriptions, prices and locations on your NaijaShelf profile.</p></div><span className="seller-feature-count">{activeItems} live</span></div>
+        <div className="seller-feature-heading"><div><span className="seller-kicker">SELLER CATALOGUE</span><h3>Your products & services</h3><p>Publish images, descriptions, prices and locations on your NaijaShelf profile.</p></div><span className="seller-feature-count">{activeItems} {subscriptionActive ? 'live' : 'saved'}</span></div>
         <div className={'seller-subscription-card ' + (subscriptionActive ? 'is-active' : '')}>
           <div className="seller-subscription-icon"><Wallet size={20}/></div>
           <div className="seller-subscription-copy">
