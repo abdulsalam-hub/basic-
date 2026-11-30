@@ -5,7 +5,7 @@ import {
 } from 'firebase/firestore';
 import {
   ArrowUpRight, Copy, ExternalLink, ImagePlus, Link2, MessageCircle,
-  Package, RefreshCw, Star, Trash2, Upload, Wallet
+  Package, RefreshCw, ShieldCheck, Star, Trash2, Upload, Wallet
 } from 'lucide-react';
 import { db } from './firebase.js';
 import './seller-features.css';
