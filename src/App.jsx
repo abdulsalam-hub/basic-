@@ -40,12 +40,14 @@ const [sortBy, setSortBy] = useState('newest');
   const [directoryRetry, setDirectoryRetry] = useState(0);
   const [profileId, setProfileId] = useState(() => window.location.pathname.match(/^\/business\/([^/]+)\/?$/)?.[1] || '');
   const [directoryPage, setDirectoryPage] = useState(() => window.location.pathname === '/directory');
+  const [profileReturnToDirectory, setProfileReturnToDirectory] = useState(() => window.location.pathname === '/directory');
   const [directoryPageNumber, setDirectoryPageNumber] = useState(1);
   const PAGE_SIZE = 15;
   const openDirectory = () => { window.history.pushState({}, '', '/directory'); setProfileId(''); setDirectoryPage(true); setDirectoryPageNumber(1); window.scrollTo({top:0,behavior:'smooth'}); };
   useEffect(() => { const sync = () => { setProfileId(window.location.pathname.match(/^\/business\/([^/]+)\/?$/)?.[1] || ''); setDirectoryPage(window.location.pathname === '/directory'); }; window.addEventListener('popstate', sync); return () => window.removeEventListener('popstate', sync); }, []);
-  const openProfile = (id) => { window.history.pushState({}, '', '/business/' + encodeURIComponent(id)); setProfileId(id); window.scrollTo({top:0,behavior:'smooth'}); };
+  const openProfile = (id) => { setProfileReturnToDirectory(window.location.pathname === '/directory'); window.history.pushState({}, '', '/business/' + encodeURIComponent(id)); setProfileId(id); window.scrollTo({top:0,behavior:'smooth'}); };
   const goHome = () => { window.history.pushState({}, '', '/'); setProfileId(''); setDirectoryPage(false); setDirectoryPageNumber(1); window.scrollTo({top:0,behavior:'smooth'}); };
+  const goBackFromProfile = () => { const destination = profileReturnToDirectory ? '/directory' : '/'; window.history.pushState({}, '', destination); setProfileId(''); setDirectoryPage(profileReturnToDirectory); window.scrollTo({top:0,behavior:'smooth'}); };
   useEffect(() => {
     setDirectoryLoading(true);
     setDirectoryError('');
@@ -96,10 +98,11 @@ const filtered = useMemo(() => {
     const matchesCategory =
       active === 'All businesses' || item.category === active;
 
+    const productTerms = Array.isArray(item.products) ? item.products.map(product => typeof product === 'string' ? product : product?.name || product?.title || '').join(' ') : '';
     const matchesSearch =
-      (item.name + item.category + item.location + item.description)
+      `${item.name || ''} ${item.category || ''} ${item.location || ''} ${item.description || ''} ${productTerms}`
         .toLowerCase()
-        .includes(query.toLowerCase());
+        .includes(query.trim().toLowerCase());
 
     const matchesLocation =
       selectedLocation === 'All locations' ||
@@ -179,7 +182,7 @@ const filtered = useMemo(() => {
     }
   };
 
-  if (profileId) return <BusinessProfile id={profileId} onBack={goHome}/>;
+  if (profileId) return <BusinessProfile id={profileId} onBack={goBackFromProfile}/>;
 
   return <div className="site-shell">
     <div className="announcement"><span className="announce-dot" /> Founding seller programme is open <a href="#pricing">See how it works <ArrowUpRight size={13}/></a></div>
@@ -203,7 +206,7 @@ const filtered = useMemo(() => {
           <h1>Good businesses<br/>deserve to be <em>found.</em></h1>
           <p className="hero-sub">Discover local businesses, compare reviews where available, explore their products and services, follow their updates and send booking requests directly to the people behind them.</p>
           <div className="hero-search">
-            <Search size={19}/><input value={query} onChange={e=>{setQuery(e.target.value);document.getElementById('discover')?.scrollIntoView({behavior:'smooth'});}} placeholder="What are you looking for today?" aria-label="Search businesses"/><button onClick={()=>document.getElementById('discover')?.scrollIntoView({behavior:'smooth'})}>Explore <ArrowRight size={16}/></button>
+            <Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')document.getElementById('discover')?.scrollIntoView({behavior:'smooth'});}} placeholder="What are you looking for today?" aria-label="Search businesses"/><button onClick={()=>document.getElementById('discover')?.scrollIntoView({behavior:'smooth'})}>Explore <ArrowRight size={16}/></button>
           </div>
           <div className="hero-proof"><div className="avatar-stack"><span>✦</span><span>✿</span><span>◈</span></div><span>Built for the people building Nigeria.</span><span className="proof-sep">·</span><span className="proof-muted">Made for mobile</span></div>
         </div>
@@ -232,10 +235,9 @@ const filtered = useMemo(() => {
 
       {!directoryPage && <section className="trust-strip"><div><ShieldCheck size={17}/><span>Build trust through real customer reviews</span></div><span className="strip-divider"/><div><Zap size={17}/><span>One place to discover and connect</span></div><span className="strip-divider"/><div><Compass size={17}/><span>Find local businesses and services</span></div></section>}
 
-      {!directoryPage && <CommunityFeed />}
-
       <section className="discover section" id="discover">
         <div className="section-top"><div><div className="eyebrow">A LITTLE CLOSER TO HOME</div><h2>{directoryPage ? <>Explore all <em>businesses.</em></> : <>Find your next <em>favourite.</em></>}</h2><p className="section-sub">{directoryPage ? "Browse approved Nigerian businesses. Search, filter and explore their profiles." : "Explore the people, products and services making things happen."}</p></div><a className="text-link" href="#seller">Own a business? Get discovered <ArrowUpRight size={16}/></a></div>
+        {directoryPage && <div className="directory-searchbar"><Search size={17}/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search businesses, products or services" aria-label="Search approved businesses"/><span>{filtered.length} {filtered.length===1?'match':'matches'}</span>{query && <button type="button" onClick={()=>setQuery('')} aria-label="Clear search"><X size={15}/></button>}</div>}
         <div className="category-row">{categories.map(cat=><button key={cat} className={active===cat?'category active':'category'} onClick={()=>setActive(cat)}>{cat}</button>)}</div>
 
 <div className="discovery-controls">
@@ -315,6 +317,8 @@ const filtered = useMemo(() => {
         {directoryPage && <button type="button" className="directory-back-home" onClick={goHome}>Back to NaijaShelf home</button>}
         <div className="directory-note"><CircleHelp size={16}/> Sample cards are illustrative previews. Approved seller applications appear here as real business listings.</div>
       </section>
+
+      {!directoryPage && <CommunityFeed />}
 
       {!directoryPage && <section className="seller-band" id="seller"><div className="seller-copy"><div className="eyebrow eyebrow-light">FOR THE PEOPLE WHO MAKE IT HAPPEN</div><h2>Your business has a story.<br/><em>Let's get it seen.</em></h2><p>Give customers one simple place to discover what you do, browse what you offer and reach you on WhatsApp. No complicated setup. No big-agency price tag.</p><button className="btn btn-cream" onClick={()=>setModal(true)}>Get your business listed <ArrowRight size={17}/></button><span className="seller-caption">Founding seller spots are now open.</span></div><div className="seller-visual"><div className="seller-card"><div className="seller-card-top"><span className="mini-logo">n.</span><span className="live-pill"><i/> YOUR STORE, ONLINE</span></div><div className="seller-card-image"><span>Made with<br/><b>intention.</b></span><div className="seller-shape"/></div><div className="seller-card-bottom"><span><b>Your brand.</b><small>Your products. Your people.</small></span><span className="seller-cart"><ShoppingBag size={18}/></span></div></div><div className="seller-sticker">YOUR LINK.<br/>YOUR STORY.<br/>YOUR SALES.</div></div></section>}
 
