@@ -3,7 +3,8 @@ import { addDoc, collection, doc, getDoc, onSnapshot, query, setDoc, serverTimes
 import { signInAnonymously } from 'firebase/auth';
 import { db, auth } from './firebase.js';
 import './profile.css';
-import { ArrowLeft, ArrowUpRight, BadgeCheck, Flag, Globe, Instagram, MapPin, MessageCircle, Phone, Share2, ShieldCheck, ShoppingBag, Store, Star, Clock3 } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BadgeCheck, Flag, Globe, Instagram, Facebook, Youtube, Linkedin, Music2, MapPin, MessageCircle, Phone, Share2, ShieldCheck, ShoppingBag, Store, Star, Clock3, CalendarDays } from 'lucide-react';
+import { BusinessUpdates } from './CommunityUpdates.jsx';
 
 const dayNames = [
   ['monday','Monday'],['tuesday','Tuesday'],['wednesday','Wednesday'],
@@ -267,6 +268,73 @@ function ListingReport({ business }) {
   </div>;
 }
 
+
+function BookingRequest({ business }) {
+  const [open, setOpen] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [form, setForm] = useState({ name: '', phone: '', item: '', type: 'service', date: '', time: '', note: '' });
+
+  async function submit(event) {
+    event.preventDefault();
+    const name = form.name.trim(), phone = form.phone.trim(), item = form.item.trim(), note = form.note.trim();
+    if (name.length < 2 || name.length > 80) { setError('Enter your name (2–80 characters).'); return; }
+    if (phone.replace(/\D/g, '').length < 7 || phone.length > 25) { setError('Enter a valid phone or WhatsApp number.'); return; }
+    if (item.length > 120 || note.length > 500) { setError('Please shorten your request details.'); return; }
+    setSending(true); setError(''); setMessage('');
+    try {
+      const user = auth.currentUser || (await signInAnonymously(auth)).user;
+      await addDoc(collection(db, 'serviceBookings'), {
+        businessId: business.id,
+        businessName: business.name,
+        customerUid: user.uid,
+        customerName: name,
+        customerPhone: phone,
+        requestType: form.type,
+        itemName: item,
+        requestedDate: form.date,
+        requestedTime: form.time,
+        message: note,
+        status: 'pending',
+        createdAt: serverTimestamp()
+      });
+      setMessage('Your request has been sent to the business. It is pending seller confirmation. The seller may contact you using the number you provided.');
+      setForm({ name: '', phone: '', item: '', type: 'service', date: '', time: '', note: '' });
+    } catch (err) {
+      console.error('Booking request failed:', err);
+      setError(err.code === 'permission-denied'
+        ? 'Your request was blocked by the current Firestore Rules. The administrator needs to publish the updated NaijaShelf rules.'
+        : 'We could not send your request. Please try again or contact the business directly.');
+    } finally { setSending(false); }
+  }
+
+  return <section className="profile-booking">
+    <button type="button" className="profile-booking-toggle" onClick={() => setOpen(value => !value)} aria-expanded={open}>
+      <span><CalendarDays size={18}/><span><b>Request a booking</b><small>Reserve a service or ask a seller to hold an item</small></span></span>
+      <strong>{open ? 'Close' : 'Start'}</strong>
+    </button>
+    {open && <form className="profile-booking-form" onSubmit={submit}>
+      <p>Send a request to {business.name}. Your booking is not confirmed until the seller accepts it.</p>
+      <label>Your name<input required maxLength="80" value={form.name} onChange={e => setForm(s => ({...s, name:e.target.value}))} autoComplete="name"/></label>
+      <label>Phone / WhatsApp<input required type="tel" maxLength="25" value={form.phone} onChange={e => setForm(s => ({...s, phone:e.target.value}))} autoComplete="tel" placeholder="+234…"/></label>
+      <div className="profile-booking-row">
+        <label>Request type<select value={form.type} onChange={e => setForm(s => ({...s, type:e.target.value}))}><option value="service">Service</option><option value="product">Product</option><option value="general">General enquiry</option></select></label>
+        <label>Product / service<input maxLength="120" value={form.item} onChange={e => setForm(s => ({...s, item:e.target.value}))} placeholder="What do you need?"/></label>
+      </div>
+      <div className="profile-booking-row">
+        <label>Preferred date<input type="date" min={new Date().toISOString().slice(0,10)} value={form.date} onChange={e => setForm(s => ({...s, date:e.target.value}))}/></label>
+        <label>Preferred time<input type="time" value={form.time} onChange={e => setForm(s => ({...s, time:e.target.value}))}/></label>
+      </div>
+      <label>Extra details<textarea rows="3" maxLength="500" value={form.note} onChange={e => setForm(s => ({...s, note:e.target.value}))} placeholder="Quantity, service area, preferred arrangement or any questions…"/></label>
+      {error && <p className="review-error" role="alert">{error}</p>}
+      {message && <p className="review-success" role="status">{message}</p>}
+      <button className="profile-booking-submit" disabled={sending}>{sending ? 'Sending request…' : 'Send booking request'}</button>
+      <small>Your contact details are shared with this business only to respond to this request. Do not include passwords or financial details.</small>
+    </form>}
+  </section>;
+}
+
 export default function BusinessProfile({ id, onBack, reviewsOnly = false }) {
   const [business, setBusiness] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -389,7 +457,12 @@ export default function BusinessProfile({ id, onBack, reviewsOnly = false }) {
     } catch (error) { if (error.name !== 'AbortError') { try { await navigator.clipboard.writeText(url); alert('Profile link copied.'); } catch { alert('Copy this link: ' + url); } } }
   };
   const website = business.website ? (/^https?:\/\//i.test(business.website) ? business.website : 'https://' + business.website) : '';
-  const instagram = business.instagram ? (business.instagram.startsWith('http') ? business.instagram : 'https://instagram.com/' + business.instagram.replace(/^@/, '')) : '';
+  const socialUrl = (value, root) => value ? (/^https?:\/\//i.test(value) ? value : root + value.replace(/^@/, '')) : '';
+  const instagram = socialUrl(business.instagram, 'https://instagram.com/');
+  const facebook = socialUrl(business.facebook, 'https://facebook.com/');
+  const tiktok = socialUrl(business.tiktok, 'https://tiktok.com/@');
+  const youtube = socialUrl(business.youtube, 'https://youtube.com/@');
+  const linkedin = socialUrl(business.linkedin, 'https://linkedin.com/');
   const hours = business.hours && typeof business.hours === 'object' ? business.hours : null;
 
   return <main className="business-profile-page">
@@ -416,9 +489,12 @@ export default function BusinessProfile({ id, onBack, reviewsOnly = false }) {
         <article className="profile-panel"><span className="profile-kicker">WHAT THEY OFFER</span><h2>Products & services</h2>
           {Array.isArray(business.products) && business.products.length ? <div className="profile-products">{business.products.map((product,index)=><span key={index}><ShoppingBag size={15}/>{typeof product === 'string' ? product : product.name || product.title || 'Offering'}</span>)}</div> : <p>Contact the business to ask about available products and services.</p>}
         </article>
-        <article className="profile-panel"><span className="profile-kicker">FIND THE BUSINESS</span><h2>Location</h2><p className="profile-location"><MapPin size={17}/>{business.address || business.location || business.city || 'Location not provided'}</p></article>
+        <article className="profile-panel"><span className="profile-kicker">FIND THE BUSINESS</span><h2>Location</h2><p className="profile-location"><MapPin size={17}/>{business.address || business.location || business.city || 'Location not provided'}</p>
+          {business.serviceAreas && <div className="profile-service-areas"><b>Areas served</b><p>{business.serviceAreas}</p></div>}
+        </article>
         {hours && <article className="profile-panel"><span className="profile-kicker">WHEN TO VISIT</span><h2><Clock3 size={19}/> Opening hours</h2><div className="business-hours-list">{dayNames.map(([key,label])=>{const day=hours[key]||{};return <div className="business-hours-row" key={key}><b>{label}</b><span>{day.closed?'Closed':day.open&&day.close?timeLabel(day.open)+' – '+timeLabel(day.close):'Hours not set'}</span></div>})}</div></article>}
         <PublicCatalogue business={business}/>
+        <BusinessUpdates business={business}/>
         <OwnershipVerification business={business}/>
         <CustomerReviews business={business}/>
         </>}
@@ -428,9 +504,13 @@ export default function BusinessProfile({ id, onBack, reviewsOnly = false }) {
         {business.phone && <a className="profile-secondary-contact" href={'tel:' + String(business.phone).replace(/[^\d+]/g,'')} onClick={()=>recordBusinessEvent(business.id,'phone_click')}><Phone size={16}/> Call business</a>}
         {website && <a className="profile-secondary-contact" href={website} target="_blank" rel="noopener noreferrer"><Globe size={16}/> Visit website</a>}
         {instagram && <a className="profile-secondary-contact" href={instagram} target="_blank" rel="noopener noreferrer"><Instagram size={16}/> Instagram</a>}
+        {facebook && <a className="profile-secondary-contact" href={facebook} target="_blank" rel="noopener noreferrer"><Facebook size={16}/> Facebook</a>}
+        {tiktok && <a className="profile-secondary-contact" href={tiktok} target="_blank" rel="noopener noreferrer"><Music2 size={16}/> TikTok</a>}
+        {youtube && <a className="profile-secondary-contact" href={youtube} target="_blank" rel="noopener noreferrer"><Youtube size={16}/> YouTube</a>}
+        {linkedin && <a className="profile-secondary-contact" href={linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={16}/> LinkedIn</a>}
         <button className="profile-share-wide" onClick={shareProfile}><Share2 size={16}/> Share this business</button>
         <ListingReport business={business}/>
-      </div><p className="profile-trust"><ShieldCheck size={15}/> {business.isVerified === true ? 'NaijaShelf has verified this business.' : 'This business has been approved for the NaijaShelf directory. Approval does not mean identity verification.'}</p></aside>
+      </div><BookingRequest business={business}/><p className="profile-trust"><ShieldCheck size={15}/> {business.isVerified === true ? 'NaijaShelf has verified this business.' : 'This business has been approved for the NaijaShelf directory. Approval does not mean identity verification.'}</p></aside>
     </div>
     <footer className="profile-footer"><a className="brand" href="/" onClick={e=>{e.preventDefault();onBack()}}><span className="brand-mark"><Store size={17}/></span><span>naija<span className="brand-light">shelf</span><i>.</i></span></a><span>Helping great local businesses get discovered.</span></footer>
   </main>;
