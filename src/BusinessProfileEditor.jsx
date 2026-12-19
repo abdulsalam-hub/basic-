@@ -7,7 +7,7 @@ const CLOUDINARY_CLOUD_NAME = 'f3sptoih';
 const CLOUDINARY_UPLOAD_PRESET = 'NaijaShelf';
 const days = [['monday','Monday'],['tuesday','Tuesday'],['wednesday','Wednesday'],['thursday','Thursday'],['friday','Friday'],['saturday','Saturday'],['sunday','Sunday']];
 const defaultHours = Object.fromEntries(days.map(([key])=>[key,{open:'09:00',close:'18:00',closed:false}]));
-const blank = { name:'', category:'', location:'', address:'', description:'', whatsapp:'', phone:'', website:'', instagram:'', logoUrl:'', coverImage:'', productsText:'', isVerified:false, hours:defaultHours };
+const blank = { name:'', category:'', location:'', address:'', description:'', whatsapp:'', phone:'', website:'', instagram:'', facebook:'', tiktok:'', youtube:'', linkedin:'', serviceAreas:'', logoUrl:'', coverImage:'', productsText:'', isVerified:false, hours:defaultHours };
 const clean = value => String(value || '').trim();
 
 export default function BusinessProfileEditor() {
@@ -37,6 +37,7 @@ export default function BusinessProfileEditor() {
       name:selected.name || '', category:selected.category || '', location:selected.location || selected.city || '',
       address:selected.address || '', description:selected.description || '', whatsapp:selected.whatsapp || '',
       phone:selected.phone || '', website:selected.website || '', instagram:selected.instagram || '',
+      facebook:selected.facebook || '', tiktok:selected.tiktok || '', youtube:selected.youtube || '', linkedin:selected.linkedin || '', serviceAreas:selected.serviceAreas || '',
       logoUrl:selected.logoUrl || '', coverImage:selected.coverImage || '',
       productsText:Array.isArray(selected.products) ? selected.products.map(p=>typeof p==='string'?p:(p.name||p.title||'')).join('\n') : '',
       isVerified:selected.isVerified===true, hours
@@ -81,6 +82,7 @@ export default function BusinessProfileEditor() {
         name:clean(form.name), category:clean(form.category), location:clean(form.location), city:clean(form.location),
         address:clean(form.address), description:clean(form.description), whatsapp:clean(form.whatsapp),
         phone:clean(form.phone), website:clean(form.website), instagram:clean(form.instagram),
+        facebook:clean(form.facebook), tiktok:clean(form.tiktok), youtube:clean(form.youtube), linkedin:clean(form.linkedin), serviceAreas:clean(form.serviceAreas),
         logoUrl:clean(form.logoUrl), coverImage:clean(form.coverImage),
         products:form.productsText.split('\n').map(clean).filter(Boolean).slice(0,30),
         hours:form.hours,
@@ -128,6 +130,11 @@ export default function BusinessProfileEditor() {
         <label>Phone number<input value={form.phone} onChange={change('phone')}/></label>
         <label>Website<input value={form.website} onChange={change('website')} placeholder="https://example.com"/></label>
         <label>Instagram username / link<input value={form.instagram} onChange={change('instagram')} placeholder="@yourbusiness"/></label>
+        <label>Facebook page<input maxLength="200" value={form.facebook} onChange={change('facebook')} placeholder="Facebook page URL"/></label>
+        <label>TikTok account<input maxLength="200" value={form.tiktok} onChange={change('tiktok')} placeholder="@yourbusiness"/></label>
+        <label>YouTube channel<input maxLength="200" value={form.youtube} onChange={change('youtube')} placeholder="YouTube channel URL"/></label>
+        <label>LinkedIn page<input maxLength="200" value={form.linkedin} onChange={change('linkedin')} placeholder="LinkedIn page URL"/></label>
+        <label className="editor-full">Areas served<input maxLength="300" value={form.serviceAreas} onChange={change('serviceAreas')} placeholder="e.g. Ikeja, Yaba, Lekki, Surulere"/></label>
       </div>
       <section className="editor-freshness">
         <label><input type="checkbox" checked={confirmFreshness} onChange={event=>setConfirmFreshness(event.target.checked)}/><span><b>Confirm listing information is current</b><small>Tick only after checking the details with the business owner. The confirmation date will be visible to customers.</small></span></label>
