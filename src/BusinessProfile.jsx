@@ -155,7 +155,7 @@ function FollowBusiness({ business }) {
         const user = await ensureVisitor();
         if (!active) return;
         unsubscribe = onSnapshot(
-          doc(db, 'businesses', business.id, 'followers', user.uid),
+          doc(db, 'customerFollows', user.uid, 'businesses', business.id),
           snapshot => {
             setFollowing(snapshot.exists());
             setLoading(false);
@@ -191,12 +191,15 @@ function FollowBusiness({ business }) {
     setError('');
     try {
       const user = await ensureVisitor();
-      const followerRef = doc(db, 'businesses', business.id, 'followers', user.uid);
-      const existing = await getDoc(followerRef);
-      if (existing.exists()) {
-        await deleteDoc(followerRef);
+      const followRef = doc(db, 'customerFollows', user.uid, 'businesses', business.id);
+      if (following) {
+        await deleteDoc(followRef);
       } else {
-        await setDoc(followerRef, { createdAt: serverTimestamp() });
+        await setDoc(followRef, {
+          businessId: business.id,
+          businessName: business.name,
+          createdAt: serverTimestamp()
+        });
       }
     } catch (followError) {
       console.error('Could not update business follow:', followError);
