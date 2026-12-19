@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { addDoc, collection, doc, getDoc, onSnapshot, query, setDoc, serverTimestamp, where } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDoc, onSnapshot, query, setDoc, serverTimestamp, where } from 'firebase/firestore';
 import { signInAnonymously } from 'firebase/auth';
 import { db, auth } from './firebase.js';
 import './profile.css';
@@ -97,7 +97,7 @@ function CustomerReviews({ business }) {
     } finally { setSending(false); }
   }
 
-  return <article className="profile-panel reviews-panel">
+  return <article id="reviews" className="profile-panel reviews-panel">
     <span className="profile-kicker">CUSTOMER FEEDBACK</span>
     <h2>Reviews & ratings</h2>
     <div className="review-summary">
@@ -129,6 +129,87 @@ function CustomerReviews({ business }) {
 
 
 
+function FollowBusiness({ business }) {
+  const [uid, setUid] = useState(() => auth.currentUser?.uid || '');
+  const [following, setFollowing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    let unsubscribe = () => {};
+
+    async function connectFollower() {
+      try {
+        const user = auth.currentUser || (await signInAnonymously(auth)).user;
+        if (!active) return;
+        setUid(user.uid);
+        unsubscribe = onSnapshot(
+          doc(db, 'businesses', business.id, 'followers', user.uid),
+          snapshot => {
+            setFollowing(snapshot.exists());
+            setLoading(false);
+            setError('');
+          },
+          listenerError => {
+            console.warn('Business follow status unavailable:', listenerError);
+            setLoading(false);
+            setError('Following is temporarily unavailable. Please try again later.');
+          }
+        );
+      } catch (connectError) {
+        console.warn('Could not initialise business following:', connectError);
+        if (active) {
+          setLoading(false);
+          setError(connectError.code === 'auth/operation-not-allowed'
+            ? 'Following is not enabled yet. The administrator must enable Anonymous sign-in in Firebase.'
+            : 'Could not load your follow status. Check your connection and try again.');
+        }
+      }
+    }
+
+    connectFollower();
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [business.id]);
+
+  async function toggleFollow() {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const user = auth.currentUser || (await signInAnonymously(auth)).user;
+      const followerRef = doc(db, 'businesses', business.id, 'followers', user.uid);
+      const existing = await getDoc(followerRef);
+      if (existing.exists()) {
+        await deleteDoc(followerRef);
+      } else {
+        await setDoc(followerRef, { createdAt: serverTimestamp() });
+      }
+      setUid(user.uid);
+    } catch (followError) {
+      console.error('Could not update business follow:', followError);
+      setError(followError.code === 'permission-denied'
+        ? 'The follow security rules are not published yet. Please try again after the administrator publishes them.'
+        : 'Your follow preference could not be saved. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <div className="profile-follow-wrap">
+    <button type="button" className={following ? 'profile-follow-button is-following' : 'profile-follow-button'} onClick={toggleFollow} disabled={loading || busy} aria-pressed={following}>
+      <Heart size={15} fill={following ? 'currentColor' : 'none'}/>
+      {loading ? 'Checking…' : busy ? 'Saving…' : following ? 'Following' : 'Follow updates'}
+    </button>
+    <small>{following ? 'You are following this business on this browser.' : 'Follow to keep this business in your NaijaShelf list.'}</small>
+    {error && <span className="profile-follow-error" role="status">{error}</span>}
+  </div>;
+}
+
 function PublicCatalogue({ business }) {
   const [items, setItems] = useState([]);
   useEffect(() => onSnapshot(
@@ -150,7 +231,7 @@ function PublicCatalogue({ business }) {
   const phone = String(business.whatsapp || business.phone || '').replace(/\D/g, '').replace(/^0/, '234');
   const contactUrl = phone ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Hello ' + business.name + ', I found your listing on NaijaShelf and would like to ask about an item in your catalogue.') : '';
 
-  return <article className="profile-panel profile-catalogue-panel">
+  return <article id="catalogue" className="profile-panel profile-catalogue-panel">
     <span className="profile-kicker">AVAILABLE NOW</span>
     <h2>Products & services</h2>
     <p className="profile-catalogue-intro">Explore selected products and services published by this seller.</p>
@@ -309,7 +390,7 @@ function BookingRequest({ business }) {
     } finally { setSending(false); }
   }
 
-  return <section className="profile-booking">
+  return <section id="booking" className="profile-booking">
     <button type="button" className="profile-booking-toggle" onClick={() => setOpen(value => !value)} aria-expanded={open}>
       <span><CalendarDays size={18}/><span><b>Request a booking</b><small>Reserve a service or ask a seller to hold an item</small></span></span>
       <strong>{open ? 'Close' : 'Start'}</strong>
@@ -480,12 +561,21 @@ export default function BusinessProfile({ id, onBack, reviewsOnly = false }) {
         </div>
       </div>
     </section>
+    {!reviewsOnly && <div className="profile-journey-bar">
+      <nav className="profile-section-links" aria-label="Business profile sections">
+        <a href="#products">Products</a>
+        <a href="#updates">Updates</a>
+        <a href="#reviews">Reviews</a>
+      </nav>
+      <FollowBusiness business={business}/>
+      <a className="profile-journey-booking" href="#booking"><CalendarDays size={15}/> Request a booking</a>
+    </div>}
     <div className={reviewsOnly ? "profile-layout reviews-only-layout" : "profile-layout"}>
       <section className="profile-main-content">
         {reviewsOnly ? <CustomerReviews business={business}/> : <>
 
         <article className="profile-panel"><span className="profile-kicker">ABOUT THE BUSINESS</span><h2>Get to know {business.name}</h2><p>{business.description || 'Discover this local business on NaijaShelf. Contact the seller directly to learn more about its products and services.'}</p><small className="profile-freshness">{business.lastConfirmedAt?.toDate ? 'Business details last confirmed on ' + business.lastConfirmedAt.toDate().toLocaleDateString() : 'Business details have not yet been independently reconfirmed by NaijaShelf.'}</small></article>
-        <article className="profile-panel"><span className="profile-kicker">WHAT THEY OFFER</span><h2>Products & services</h2>
+        <article id="products" className="profile-panel"><span className="profile-kicker">WHAT THEY OFFER</span><h2>Products & services</h2>
           {Array.isArray(business.products) && business.products.length ? <div className="profile-products">{business.products.map((product,index)=><span key={index}><ShoppingBag size={15}/>{typeof product === 'string' ? product : product.name || product.title || 'Offering'}</span>)}</div> : <p>Contact the business to ask about available products and services.</p>}
         </article>
         <article className="profile-panel"><span className="profile-kicker">FIND THE BUSINESS</span><h2>Location</h2><p className="profile-location"><MapPin size={17}/>{business.address || business.location || business.city || 'Location not provided'}</p>
