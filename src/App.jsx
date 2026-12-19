@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { addDoc, collection, onSnapshot, query as firestoreQuery, where, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase.js';
 import BusinessProfile from './BusinessProfile.jsx';
+import { CommunityFeed } from './CommunityUpdates.jsx';
 import { ArrowRight, ArrowUpRight, BadgeCheck, Check, ChevronDown, CircleHelp, Compass, Menu, Search, ShieldCheck, ShoppingBag, Store, X, Zap, MessageCircle, MapPin, Star } from 'lucide-react';
 
 const categories = ['All businesses', 'Fashion', 'Food & groceries', 'Beauty', 'Home & living', 'Services'];
@@ -229,7 +230,9 @@ const filtered = useMemo(() => {
         </article>)}</div>
       </section>}
 
-      {!directoryPage && <section className="trust-strip"><div><ShieldCheck size={17}/><span>Connect directly with sellers</span></div><span className="strip-divider"/><div><Zap size={17}/><span>Simple, mobile-first shopping</span></div><span className="strip-divider"/><div><Compass size={17}/><span>Discover businesses near you</span></div></section>}
+      {!directoryPage && <section className="trust-strip"><div><ShieldCheck size={17}/><span>Build trust through real customer reviews</span></div><span className="strip-divider"/><div><Zap size={17}/><span>One place to discover and connect</span></div><span className="strip-divider"/><div><Compass size={17}/><span>Find local businesses and services</span></div></section>}
+
+      {!directoryPage && <CommunityFeed />}
 
       <section className="discover section" id="discover">
         <div className="section-top"><div><div className="eyebrow">A LITTLE CLOSER TO HOME</div><h2>{directoryPage ? <>Explore all <em>businesses.</em></> : <>Find your next <em>favourite.</em></>}</h2><p className="section-sub">{directoryPage ? "Browse approved Nigerian businesses. Search, filter and explore their profiles." : "Explore the people, products and services making things happen."}</p></div><a className="text-link" href="#seller">Own a business? Get discovered <ArrowUpRight size={16}/></a></div>
