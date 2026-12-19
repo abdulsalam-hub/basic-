@@ -86,7 +86,7 @@ export function CommunityFeed() {
     }
   ), []);
 
-  return <section className="ns-community section" aria-labelledby="ns-community-title">
+  return <section id="community" className="ns-community section" aria-labelledby="ns-community-title">
     <div className="ns-community-heading">
       <div><div className="eyebrow"><span className="eyebrow-line"/> THE NAIJASHELF COMMUNITY</div><h2 id="ns-community-title">Good things are <em>happening.</em></h2><p className="section-sub">Discover updates, launches, offers and events from local businesses. Like what you see? Connect with the people behind it.</p></div>
       <span className="ns-community-mark"><Sparkles size={18}/> Local stories, real businesses</span>
