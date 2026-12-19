@@ -18,6 +18,17 @@ const timeLabel = value => {
   return (hour % 12 || 12) + ':' + minute + (hour >= 12 ? ' PM' : ' AM');
 };
 
+let anonymousSignInPromise;
+async function ensureVisitor() {
+  if (auth.currentUser) return auth.currentUser;
+  if (!anonymousSignInPromise) {
+    anonymousSignInPromise = signInAnonymously(auth)
+      .then(result => result.user)
+      .finally(() => { anonymousSignInPromise = null; });
+  }
+  return anonymousSignInPromise;
+}
+
 
 const analyticsDateKey = date => {
   const year=date.getFullYear(), month=String(date.getMonth()+1).padStart(2,'0'), day=String(date.getDate()).padStart(2,'0');
@@ -25,7 +36,7 @@ const analyticsDateKey = date => {
 };
 async function recordBusinessEvent(businessId,type) {
   try {
-    const user=auth.currentUser || (await signInAnonymously(auth)).user;
+    const user=await ensureVisitor();
     const dateKey=analyticsDateKey(new Date());
     const eventId=user.uid+'_'+dateKey+'_'+type;
     await setDoc(doc(db,'businesses',businessId,'analyticsEvents',eventId),{
@@ -75,7 +86,7 @@ function CustomerReviews({ business }) {
 
     setSending(true); setError(''); setMessage('');
     try {
-      const user = auth.currentUser || (await signInAnonymously(auth)).user;
+      const user = await ensureVisitor();
       const reviewRef = doc(db,'businesses',business.id,'reviews',user.uid);
       await setDoc(reviewRef,{
         uid:user.uid,
@@ -130,7 +141,6 @@ function CustomerReviews({ business }) {
 
 
 function FollowBusiness({ business }) {
-  const [uid, setUid] = useState(() => auth.currentUser?.uid || '');
   const [following, setFollowing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -142,9 +152,8 @@ function FollowBusiness({ business }) {
 
     async function connectFollower() {
       try {
-        const user = auth.currentUser || (await signInAnonymously(auth)).user;
+        const user = await ensureVisitor();
         if (!active) return;
-        setUid(user.uid);
         unsubscribe = onSnapshot(
           doc(db, 'businesses', business.id, 'followers', user.uid),
           snapshot => {
@@ -181,7 +190,7 @@ function FollowBusiness({ business }) {
     setBusy(true);
     setError('');
     try {
-      const user = auth.currentUser || (await signInAnonymously(auth)).user;
+      const user = await ensureVisitor();
       const followerRef = doc(db, 'businesses', business.id, 'followers', user.uid);
       const existing = await getDoc(followerRef);
       if (existing.exists()) {
@@ -189,7 +198,6 @@ function FollowBusiness({ business }) {
       } else {
         await setDoc(followerRef, { createdAt: serverTimestamp() });
       }
-      setUid(user.uid);
     } catch (followError) {
       console.error('Could not update business follow:', followError);
       setError(followError.code === 'permission-denied'
@@ -205,7 +213,7 @@ function FollowBusiness({ business }) {
       <Heart size={15} fill={following ? 'currentColor' : 'none'}/>
       {loading ? 'Checking…' : busy ? 'Saving…' : following ? 'Following' : 'Follow updates'}
     </button>
-    <small>{following ? 'You are following this business on this browser.' : 'Follow to keep this business in your NaijaShelf list.'}</small>
+    <small>{following ? 'You are following this business. Check its profile for new posts.' : 'Follow to keep up with this business’s updates.'}</small>
     {error && <span className="profile-follow-error" role="status">{error}</span>}
   </div>;
 }
@@ -307,7 +315,7 @@ function ListingReport({ business }) {
     }
     setSending(true); setError(''); setMessage('');
     try {
-      const user=auth.currentUser || (await signInAnonymously(auth)).user;
+      const user=await ensureVisitor();
       await addDoc(collection(db,'listingReports'),{
         reporterUid:user.uid,
         businessId:business.id,
@@ -365,7 +373,7 @@ function BookingRequest({ business }) {
     if (item.length > 120 || note.length > 500) { setError('Please shorten your request details.'); return; }
     setSending(true); setError(''); setMessage('');
     try {
-      const user = auth.currentUser || (await signInAnonymously(auth)).user;
+      const user = await ensureVisitor();
       await addDoc(collection(db, 'serviceBookings'), {
         businessId: business.id,
         businessName: business.name,
