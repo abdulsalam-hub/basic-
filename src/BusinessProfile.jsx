@@ -557,7 +557,7 @@ export default function BusinessProfile({ id, onBack, reviewsOnly = false }) {
 
   return <main className="business-profile-page">
     <header className="profile-header">
-      <button className="profile-back" onClick={onBack}><ArrowLeft size={17}/> {reviewsOnly ? "Back to business" : "Back to directory"}</button>
+      <button className="profile-back" onClick={onBack}><ArrowLeft size={17}/> {reviewsOnly ? "Back to business" : "Back"}</button>
       <a className="brand" href="/" onClick={e=>{e.preventDefault();onBack()}}><span className="brand-mark"><Store size={19}/></span><span>naija<span className="brand-light">shelf</span><i>.</i></span></a>
       <button className="profile-share" onClick={shareProfile}><Share2 size={16}/> Share</button>
     </header>
