@@ -471,8 +471,6 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-  }
-
     // Seller-published news, events and offers shown in the public NaijaShelf community feed.
     match /businesses/{businessId}/updates/{updateId} {
       allow read: if isAdmin() || isLinkedSeller(businessId) || (
@@ -520,6 +518,13 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if request.auth != null && request.auth.uid == likerUid;
       }
+    }
+
+
+    // Explicit collection-group read rule for the public community feed.
+    // Seller posts are created only for approved businesses; only published posts are public.
+    match /{path=**}/updates/{updateId} {
+      allow read: if resource.data.status == 'published';
     }
 
     // Customer booking and enquiry requests. Only the customer and linked seller can read them.
@@ -571,5 +576,5 @@ service cloud.firestore {
       );
       allow delete: if isAdmin();
     }
-
+  }
 }
