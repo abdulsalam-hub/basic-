@@ -324,3 +324,20 @@
 @media(max-width:900px){.profile-journey-bar{margin-left:18px;margin-right:18px;gap:8px}.profile-follow-wrap>small{display:none}}
 @media(max-width:680px){.profile-journey-bar{top:0;margin:10px 10px 0;padding:7px;gap:7px;justify-content:flex-start;overflow-x:auto;border-radius:11px}.profile-section-links{gap:2px}.profile-section-links a{min-height:34px;padding:0 9px;font-size:10px}.profile-follow-button{min-height:34px;padding:0 10px;font-size:9px}.profile-journey-booking{min-height:34px;padding:0 10px;font-size:9px}.profile-follow-wrap{flex-shrink:0}.profile-journey-booking{flex-shrink:0}#products,#catalogue,#updates,#reviews,#booking{scroll-margin-top:76px}}
 @media(prefers-reduced-motion:no-preference){.profile-journey-bar{transition:box-shadow .2s ease}.profile-section-links a,.profile-follow-button,.profile-journey-booking{transition:background .18s ease,color .18s ease,border-color .18s ease}}
+
+
+/* Mobile profile actions: navigation and primary actions sit on separate rows. */
+.profile-journey-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.profile-journey-actions .profile-follow-wrap{flex-shrink:0}
+.profile-journey-actions .profile-journey-booking{flex-shrink:0}
+@media(max-width:680px){
+  .profile-journey-bar{position:static;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:13px 12px 0;padding:10px;border-radius:13px;overflow:visible}
+  .profile-section-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;padding:4px;border-radius:9px;background:#f1f3ec}
+  .profile-section-links a{min-height:35px;padding:0 4px;font-size:10px}
+  .profile-journey-actions{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px;width:100%}
+  .profile-journey-actions .profile-follow-wrap{width:100%}
+  .profile-journey-actions .profile-follow-button,.profile-journey-booking{width:100%;min-height:42px;padding:0 8px;border-radius:9px;font-size:10px}
+  .profile-journey-actions .profile-follow-wrap>small{display:none}
+  .profile-follow-error{grid-column:1/-1;max-width:none}
+  #products,#catalogue,#updates,#reviews,#booking{scroll-margin-top:14px}
+}
