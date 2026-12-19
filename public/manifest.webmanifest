@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "NaijaShelf",
+  "short_name": "NaijaShelf",
+  "description": "Discover Nigerian businesses, build trust, explore products and services, follow local updates and send booking requests.",
+  "lang": "en-NG",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f7f6f0",
+  "theme_color": "#263c2d",
+  "categories": ["shopping", "business", "lifestyle"],
+  "icons": [
+    { "src": "/naijashelf-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
