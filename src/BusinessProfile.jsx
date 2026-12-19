@@ -577,8 +577,10 @@ export default function BusinessProfile({ id, onBack, reviewsOnly = false }) {
         <a href="#updates">Updates</a>
         <a href="#reviews">Reviews</a>
       </nav>
-      <FollowBusiness business={business}/>
-      <a className="profile-journey-booking" href="#booking"><CalendarDays size={15}/> Request a booking</a>
+      <div className="profile-journey-actions">
+        <FollowBusiness business={business}/>
+        <a className="profile-journey-booking" href="#booking"><CalendarDays size={15}/> Request a booking</a>
+      </div>
     </div>}
     <div className={reviewsOnly ? "profile-layout reviews-only-layout" : "profile-layout"}>
       <section className="profile-main-content">
