@@ -107,7 +107,7 @@ export default function SellerPortal() {
       name:business.name||'', category:business.category||'', description:business.description||'',
       location:business.location||business.city||'', address:business.address||'',
       phone:business.phone||'', whatsapp:business.whatsapp||'', website:business.website||'',
-      instagram:business.instagram||'', logoUrl:business.logoUrl||'', coverImage:business.coverImage||'',
+      instagram:business.instagram||'', facebook:business.facebook||'', tiktok:business.tiktok||'', youtube:business.youtube||'', linkedin:business.linkedin||'', serviceAreas:business.serviceAreas||'', logoUrl:business.logoUrl||'', coverImage:business.coverImage||'',
       productsText:Array.isArray(business.products)?business.products.map(p=>typeof p==='string'?p:(p.name||p.title||'')).join('\\n'):'',
       hours:Object.fromEntries(sellerDays.map(([day])=>[day,{...sellerDefaultHours[day],...(business.hours?.[day]||{})}]))
     });
@@ -147,6 +147,7 @@ export default function SellerPortal() {
         city:clean(profileForm.location), address:clean(profileForm.address),
         phone:clean(profileForm.phone), whatsapp:clean(profileForm.whatsapp),
         website:clean(profileForm.website), instagram:clean(profileForm.instagram),
+        facebook:clean(profileForm.facebook), tiktok:clean(profileForm.tiktok), youtube:clean(profileForm.youtube), linkedin:clean(profileForm.linkedin), serviceAreas:clean(profileForm.serviceAreas),
         logoUrl:clean(profileForm.logoUrl), coverImage:clean(profileForm.coverImage),
         products:profileForm.productsText.split('\\n').map(clean).filter(Boolean).slice(0,30),
         hours:profileForm.hours,
@@ -318,6 +319,11 @@ export default function SellerPortal() {
               <label>WhatsApp number<input type="tel" maxLength="25" value={profileForm.whatsapp||''} onChange={e=>setProfileForm(s=>({...s,whatsapp:e.target.value}))}/></label>
               <label>Website<input type="url" maxLength="200" value={profileForm.website||''} onChange={e=>setProfileForm(s=>({...s,website:e.target.value}))} placeholder="https://example.com"/></label>
               <label>Instagram<input maxLength="100" value={profileForm.instagram||''} onChange={e=>setProfileForm(s=>({...s,instagram:e.target.value}))} placeholder="@yourbusiness"/></label>
+              <label>Facebook page<input maxLength="200" value={profileForm.facebook||''} onChange={e=>setProfileForm(s=>({...s,facebook:e.target.value}))} placeholder="Facebook page URL"/></label>
+              <label>TikTok account<input maxLength="200" value={profileForm.tiktok||''} onChange={e=>setProfileForm(s=>({...s,tiktok:e.target.value}))} placeholder="@yourbusiness"/></label>
+              <label>YouTube channel<input maxLength="200" value={profileForm.youtube||''} onChange={e=>setProfileForm(s=>({...s,youtube:e.target.value}))} placeholder="YouTube channel URL"/></label>
+              <label>LinkedIn page<input maxLength="200" value={profileForm.linkedin||''} onChange={e=>setProfileForm(s=>({...s,linkedin:e.target.value}))} placeholder="LinkedIn page URL"/></label>
+              <label className="editor-full">Areas you serve<input maxLength="300" value={profileForm.serviceAreas||''} onChange={e=>setProfileForm(s=>({...s,serviceAreas:e.target.value}))} placeholder="e.g. Ikeja, Ogba, Maryland, Yaba and Lekki"/></label>
             </div>
             <label>Business description<textarea rows="4" maxLength="600" value={profileForm.description||''} onChange={e=>setProfileForm(s=>({...s,description:e.target.value}))} placeholder="Describe your products, services and what makes your business useful."/></label>
             <label>Products or services <span className="seller-muted">(one item per line, up to 30)</span><textarea rows="4" maxLength="1500" value={profileForm.productsText||''} onChange={e=>setProfileForm(s=>({...s,productsText:e.target.value}))} placeholder={'Website design\\nGraphic design\\nPrinting'}/></label>
