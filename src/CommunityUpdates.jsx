@@ -1,0 +1,119 @@
+import { useEffect, useState } from 'react';
+import { collection, collectionGroup, deleteDoc, doc, getDoc, limit, onSnapshot, query, serverTimestamp, setDoc, signInAnonymously, where } from 'firebase/firestore';
+import { Heart, MessageCircle, Store, Sparkles } from 'lucide-react';
+import { db, auth } from './firebase.js';
+import './community.css';
+
+const dateLabel = value => {
+  const date = value?.toDate?.();
+  return date ? date.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recently';
+};
+
+function UpdateCard({ item }) {
+  const [likes, setLikes] = useState(0);
+  const [liked, setLiked] = useState(false);
+  const [liking, setLiking] = useState(false);
+  const [uid, setUid] = useState(() => auth.currentUser?.uid || '');
+
+  useEffect(() => onSnapshot(
+    collection(db, 'businesses', item.businessId, 'updates', item.id, 'likes'),
+    snapshot => setLikes(snapshot.size),
+    error => console.warn('Could not load update reactions:', error)
+  ), [item.businessId, item.id]);
+
+  useEffect(() => {
+    if (!uid) return undefined;
+    return onSnapshot(
+      doc(db, 'businesses', item.businessId, 'updates', item.id, 'likes', uid),
+      snapshot => setLiked(snapshot.exists()),
+      error => console.warn('Could not load your reaction:', error)
+    );
+  }, [item.businessId, item.id, uid]);
+
+  async function toggleLike() {
+    if (liking) return;
+    setLiking(true);
+    try {
+      const user = auth.currentUser || (await signInAnonymously(auth)).user;
+      setUid(user.uid);
+      const likeRef = doc(db, 'businesses', item.businessId, 'updates', item.id, 'likes', user.uid);
+      const existing = await getDoc(likeRef);
+      if (existing.exists()) await deleteDoc(likeRef);
+      else await setDoc(likeRef, { uid: user.uid, createdAt: serverTimestamp() });
+    } catch (error) {
+      console.error('Could not react to update:', error);
+      alert('Your reaction could not be saved. Please try again.');
+    } finally {
+      setLiking(false);
+    }
+  }
+
+  return <article className="ns-update-card">
+    <div className="ns-update-top">
+      <span className="ns-update-avatar"><Store size={17}/></span>
+      <div className="ns-update-business"><a href={'/business/' + encodeURIComponent(item.businessId)}>{item.businessName || 'NaijaShelf business'}</a><small>{dateLabel(item.createdAt)} · {item.type === 'offer' ? 'Special offer' : item.type === 'event' ? 'Event' : 'Business update'}</small></div>
+      <span className="ns-update-pill">{item.type === 'offer' ? 'Offer' : item.type === 'event' ? 'Event' : 'Update'}</span>
+    </div>
+    <p className="ns-update-text">{item.text}</p>
+    <div className="ns-update-footer">
+      <button type="button" className={liked ? 'ns-update-like liked' : 'ns-update-like'} onClick={toggleLike} disabled={liking} aria-label={liked ? 'Unlike this update' : 'Like this update'}>
+        <Heart size={16} fill={liked ? 'currentColor' : 'none'}/> {likes} {likes === 1 ? 'like' : 'likes'}
+      </button>
+      <a href={'/business/' + encodeURIComponent(item.businessId)}>Visit business <MessageCircle size={14}/></a>
+    </div>
+  </article>;
+}
+
+export function CommunityFeed() {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => onSnapshot(
+    query(collectionGroup(db, 'updates'), where('status', '==', 'published'), limit(30)),
+    snapshot => {
+      const rows = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+      rows.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+      setItems(rows);
+      setLoading(false);
+      setError('');
+    },
+    err => {
+      console.error('Community feed failed:', err);
+      setError('The community feed is temporarily unavailable.');
+      setLoading(false);
+    }
+  ), []);
+
+  return <section className="ns-community section" aria-labelledby="ns-community-title">
+    <div className="ns-community-heading">
+      <div><div className="eyebrow"><span className="eyebrow-line"/> THE NAIJASHELF COMMUNITY</div><h2 id="ns-community-title">Good things are <em>happening.</em></h2><p className="section-sub">Discover updates, launches, offers and events from local businesses. Like what you see? Connect with the people behind it.</p></div>
+      <span className="ns-community-mark"><Sparkles size={18}/> Local stories, real businesses</span>
+    </div>
+    {loading && <p className="ns-community-empty">Loading business updates…</p>}
+    {error && <p className="ns-community-empty">{error}</p>}
+    {!loading && !error && !items.length && <div className="ns-community-empty"><b>The community is just getting started.</b><span>Business updates, new offers and local events will appear here as sellers begin sharing.</span></div>}
+    {!!items.length && <div className="ns-community-grid">{items.slice(0, 6).map(item => <UpdateCard key={item.id} item={item}/>)}</div>}
+  </section>;
+}
+
+export function BusinessUpdates({ business }) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => onSnapshot(
+    query(collection(db, 'businesses', business.id, 'updates'), where('status', '==', 'published'), limit(20)),
+    snapshot => {
+      const rows = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+      rows.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+      setItems(rows);
+      setLoading(false);
+    },
+    error => { console.warn('Business updates unavailable:', error); setLoading(false); }
+  ), [business.id]);
+
+  if (loading || !items.length) return null;
+  return <article className="profile-panel ns-business-updates">
+    <span className="profile-kicker">FROM THE BUSINESS</span><h2>Latest updates</h2>
+    <div className="ns-business-updates-list">{items.map(item => <UpdateCard key={item.id} item={item}/>)}</div>
+  </article>;
+}
