@@ -202,7 +202,7 @@ const filtered = useMemo(() => {
       <button className="mobile-menu" type="button" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
     </header>
 
-    {communityPage ? <main className="community-page-main"><CommunityFeed /></main> : <main>
+    {communityPage ? <main className="community-page-main"><CommunityFeed businesses={liveListings} businessesLoading={directoryLoading} /></main> : <main>
       {!directoryPage && <section className="hero">
         <div className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-line"/> THE HOME OF LOCAL FINDS</div>
@@ -321,7 +321,7 @@ const filtered = useMemo(() => {
         <div className="directory-note"><CircleHelp size={16}/> Sample cards are illustrative previews. Approved seller applications appear here as real business listings.</div>
       </section>
 
-      {!directoryPage && <CommunityFeed />}
+      {!directoryPage && <CommunityFeed businesses={liveListings} businessesLoading={directoryLoading} />}
 
       {!directoryPage && <section className="seller-band" id="seller"><div className="seller-copy"><div className="eyebrow eyebrow-light">FOR THE PEOPLE WHO MAKE IT HAPPEN</div><h2>Your business has a story.<br/><em>Let's get it seen.</em></h2><p>Give customers one simple place to discover what you do, browse what you offer and reach you on WhatsApp. No complicated setup. No big-agency price tag.</p><button className="btn btn-cream" onClick={()=>setModal(true)}>Get your business listed <ArrowRight size={17}/></button><span className="seller-caption">Founding seller spots are now open.</span></div><div className="seller-visual"><div className="seller-card"><div className="seller-card-top"><span className="mini-logo">n.</span><span className="live-pill"><i/> YOUR STORE, ONLINE</span></div><div className="seller-card-image"><span>Made with<br/><b>intention.</b></span><div className="seller-shape"/></div><div className="seller-card-bottom"><span><b>Your brand.</b><small>Your products. Your people.</small></span><span className="seller-cart"><ShoppingBag size={18}/></span></div></div><div className="seller-sticker">YOUR LINK.<br/>YOUR STORY.<br/>YOUR SALES.</div></div></section>}
 
