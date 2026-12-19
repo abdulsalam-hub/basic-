@@ -86,23 +86,6 @@ service cloud.firestore {
         allow update, delete: if false;
       }
 
-      // Customers may follow a public business without exposing a public follower list.
-      // Each customer can read, create, or remove only their own follower record.
-      match /followers/{followerUid} {
-        allow get: if request.auth != null &&
-          request.auth.uid == followerUid &&
-          get(/databases/$(database)/documents/businesses/$(businessId)).data.status == 'approved';
-        allow list: if false;
-        allow create: if request.auth != null &&
-          request.auth.uid == followerUid &&
-          get(/databases/$(database)/documents/businesses/$(businessId)).data.status == 'approved' &&
-          request.resource.data.keys().hasOnly(['createdAt']) &&
-          request.resource.data.keys().hasAll(['createdAt']) &&
-          request.resource.data.createdAt is timestamp;
-        allow delete: if request.auth != null && request.auth.uid == followerUid;
-        allow update: if false;
-      }
-
       // Seller catalogue items are public only while the business subscription is active.
       match /catalogueItems/{itemId} {
         allow get, list: if isAdmin() || isLinkedSeller(businessId) || (
@@ -542,6 +525,25 @@ service cloud.firestore {
     // Seller posts are created only for approved businesses; only published posts are public.
     match /{path=**}/updates/{updateId} {
       allow read: if resource.data.status == 'published';
+    }
+
+    // Customer follow lists are private: only the owning visitor can read or change theirs.
+    match /customerFollows/{customerUid}/businesses/{businessId} {
+      allow get, list: if request.auth != null && request.auth.uid == customerUid;
+
+      allow create: if request.auth != null &&
+        request.auth.uid == customerUid &&
+        get(/databases/$(database)/documents/businesses/$(businessId)).data.status == 'approved' &&
+        request.resource.data.keys().hasOnly(['businessId', 'businessName', 'createdAt']) &&
+        request.resource.data.keys().hasAll(['businessId', 'businessName', 'createdAt']) &&
+        request.resource.data.businessId == businessId &&
+        request.resource.data.businessName is string &&
+        request.resource.data.businessName.size() >= 2 &&
+        request.resource.data.businessName.size() <= 100 &&
+        request.resource.data.createdAt is timestamp;
+
+      allow update: if false;
+      allow delete: if request.auth != null && request.auth.uid == customerUid;
     }
 
     // Customer booking and enquiry requests. Only the customer and linked seller can read them.
