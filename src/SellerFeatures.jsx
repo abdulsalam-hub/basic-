@@ -5,7 +5,7 @@ import {
 } from 'firebase/firestore';
 import {
   ArrowUpRight, Copy, ExternalLink, ImagePlus, Link2, MessageCircle,
-  Package, RefreshCw, ShieldCheck, Star, Trash2, Upload, Wallet
+  Package, RefreshCw, ShieldCheck, Star, Trash2, Upload, Wallet, CalendarDays, Megaphone
 } from 'lucide-react';
 import { db } from './firebase.js';
 import './seller-features.css';
@@ -25,6 +25,10 @@ export default function SellerFeatures({ user, businesses }) {
   const [businessId, setBusinessId] = useState('');
   const [invitations, setInvitations] = useState([]);
   const [catalogue, setCatalogue] = useState([]);
+  const [updates, setUpdates] = useState([]);
+  const [bookingRequests, setBookingRequests] = useState([]);
+  const [postText, setPostText] = useState('');
+  const [postType, setPostType] = useState('update');
   const [subscription, setSubscription] = useState(null);
   const [plan, setPlan] = useState(null);
   const [loadingPlan, setLoadingPlan] = useState(true);
@@ -108,6 +112,8 @@ export default function SellerFeatures({ user, businesses }) {
     if (!business || !user?.uid) {
       setInvitations([]);
       setCatalogue([]);
+      setUpdates([]);
+      setBookingRequests([]);
       setSubscription(null);
       return;
     }
@@ -125,12 +131,22 @@ export default function SellerFeatures({ user, businesses }) {
         .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0))),
       err => { console.error('Catalogue load failed:', err); setError('Could not load your catalogue. Check that the latest Firestore Rules are published.'); }
     );
+    const stopUpdates = onSnapshot(
+      collection(db, 'businesses', business.id, 'updates'),
+      snapshot => setUpdates(snapshot.docs.map(item => ({ id: item.id, ...item.data() })).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0))),
+      err => { console.error('Business update load failed:', err); setError('Could not load your business updates. Check the latest Firestore Rules.'); }
+    );
+    const stopBookings = onSnapshot(
+      query(collection(db, 'serviceBookings'), where('businessId', '==', business.id)),
+      snapshot => setBookingRequests(snapshot.docs.map(item => ({ id: item.id, ...item.data() })).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0))),
+      err => { console.error('Booking request load failed:', err); setError('Could not load booking requests. Check the latest Firestore Rules.'); }
+    );
     const stopSubscription = onSnapshot(
       doc(db, 'businessSubscriptions', business.id),
       snapshot => setSubscription(snapshot.exists() ? snapshot.data() : null),
       err => { console.error('Subscription load failed:', err); setError('Subscription status could not be loaded.'); }
     );
-    return () => { stopInvitations(); stopCatalogue(); stopSubscription(); };
+    return () => { stopInvitations(); stopCatalogue(); stopUpdates(); stopBookings(); stopSubscription(); };
   }, [business?.id, user?.uid]);
 
   const openInvitations = useMemo(() => invitations.filter(item =>
@@ -290,6 +306,33 @@ export default function SellerFeatures({ user, businesses }) {
     } finally { setWorking(''); }
   }
 
+  async function publishUpdate(event) {
+    event.preventDefault();
+    const text = clean(postText);
+    if (text.length < 10 || text.length > 500) { setError('A business update must be between 10 and 500 characters.'); return; }
+    setWorking('post'); setError(''); setNotice('');
+    try {
+      await addDoc(collection(db, 'businesses', business.id, 'updates'), { businessId: business.id, businessName: business.name, sellerUid: user.uid, text, type: postType, status: 'published', createdAt: serverTimestamp() });
+      setPostText(''); setPostType('update'); setNotice('Your update is live on the NaijaShelf community feed and your business profile.');
+    } catch (err) { console.error('Business update publish failed:', err); setError(err.code === 'permission-denied' ? 'Publishing was blocked. Confirm your account owns this business and publish the latest Firestore Rules.' : 'Could not publish this update. Please try again.'); }
+    finally { setWorking(''); }
+  }
+
+  async function removeUpdate(item) {
+    if (!window.confirm('Remove this update from your public business page?')) return;
+    setWorking(item.id); setError(''); setNotice('');
+    try { await deleteDoc(doc(db, 'businesses', business.id, 'updates', item.id)); setNotice('Update removed.'); }
+    catch (err) { setError('Could not remove this update. Check the published Firestore Rules.'); }
+    finally { setWorking(''); }
+  }
+
+  async function changeBookingStatus(item, status) {
+    setWorking(item.id); setError(''); setNotice('');
+    try { await updateDoc(doc(db, 'serviceBookings', item.id), { status, updatedAt: serverTimestamp() }); setNotice('Booking request updated to ' + status + '.'); }
+    catch (err) { console.error('Booking status update failed:', err); setError('Could not update this booking. Check the published Firestore Rules.'); }
+    finally { setWorking(''); }
+  }
+
   const activeItems = catalogue.filter(item => item.status === 'published').length;
 
   return <section className="seller-features">
@@ -301,7 +344,8 @@ export default function SellerFeatures({ user, businesses }) {
     {!business ? <p className="seller-muted">Link an approved business to access customer trust tools and the product catalogue.</p> : <>
       <div className="seller-feature-tabs">
         <button type="button" className={tab === 'reviews' ? 'active' : ''} onClick={() => setTab('reviews')}><Star size={14}/> Customer reviews</button>
-        <button type="button" className={tab === 'catalogue' ? 'active' : ''} onClick={() => setTab('catalogue')}><Package size={14}/> Products & services</button>
+        <button type="button" className={tab === 'catalogue' ? 'active' : ''} onClick={() => setTab('catalogue')}><Package size={14}/> Products & services</button>        <button type="button" className={tab === 'updates' ? 'active' : ''} onClick={() => setTab('updates')}><Megaphone size={14}/> Business updates</button>
+        <button type="button" className={tab === 'bookings' ? 'active' : ''} onClick={() => setTab('bookings')}><CalendarDays size={14}/> Bookings ({bookingRequests.filter(item => item.status === 'pending').length})</button>
       </div>
       {error && <p className="seller-error" role="alert">{error}</p>}
       {notice && <p className="seller-success" role="status">{notice}</p>}
@@ -329,7 +373,7 @@ export default function SellerFeatures({ user, businesses }) {
             </article>;
           })}
         </div>
-      </div> : <div className="seller-feature-panel">
+      </div> : tab === 'catalogue' ? <div className="seller-feature-panel">
         <div className="seller-feature-heading"><div><span className="seller-kicker">SELLER CATALOGUE</span><h3>Your products & services</h3><p>Publish images, descriptions, prices and locations on your NaijaShelf profile.</p></div><span className="seller-feature-count">{activeItems} {subscriptionActive ? 'live' : 'saved'}</span></div>
         <div className={'seller-subscription-card ' + (subscriptionActive ? 'is-active' : '')}>
           <div className="seller-subscription-icon"><Wallet size={20}/></div>
@@ -365,6 +409,30 @@ export default function SellerFeatures({ user, businesses }) {
             <div className="seller-catalogue-row-actions"><button type="button" onClick={() => editItem(item)} disabled={!subscriptionActive}><span className="sr-only">Edit </span>Edit</button><button type="button" onClick={() => removeCatalogueItem(item)} disabled={working === item.id}><Trash2 size={13}/><span className="sr-only">Remove </span>Remove</button></div>
           </article>)}
         </div>
+      </div> : tab === 'updates' ? <div className="seller-feature-panel">
+        <div className="seller-feature-heading"><div><span className="seller-kicker">YOUR BUSINESS VOICE</span><h3>Share news with customers</h3><p>Post launches, new arrivals, special offers, events, milestones or helpful updates. Your posts appear on the NaijaShelf community feed and your business profile.</p></div><span className="seller-feature-count">{updates.length} posts</span></div>
+        <form className="seller-update-form" onSubmit={publishUpdate}>
+          <label>What would you like customers to know?
+            <textarea required rows="4" minLength="10" maxLength="500" value={postText} onChange={event => setPostText(event.target.value)} placeholder="Tell your customers what is new, what is happening or what they should know…"/>
+            <small>{postText.length}/500 characters</small>
+          </label>
+          <div className="seller-update-controls"><select value={postType} onChange={event => setPostType(event.target.value)}><option value="update">Business update</option><option value="offer">Special offer</option><option value="event">Event</option></select><button type="submit" disabled={working === 'post'}><Megaphone size={14}/>{working === 'post' ? 'Publishing…' : 'Publish update'}</button></div>
+        </form>
+        <div className="seller-catalogue-manage"><h4>Your published updates</h4>
+          {!updates.length ? <p className="seller-muted">You have not shared an update yet. Your first post can introduce your business to customers.</p> : updates.map(item => <article className="seller-update-row" key={item.id}><div><b>{item.type === 'offer' ? 'Special offer' : item.type === 'event' ? 'Event' : 'Business update'}</b><p>{item.text}</p><small>{item.createdAt?.toDate?.().toLocaleDateString() || 'Published recently'} · {item.status}</small></div><button type="button" onClick={() => removeUpdate(item)} disabled={working === item.id}><Trash2 size={14}/> Remove</button></article>)}
+        </div>
+      </div> : <div className="seller-feature-panel">
+        <div className="seller-feature-heading"><div><span className="seller-kicker">CUSTOMER REQUESTS</span><h3>Booking & enquiry management</h3><p>Review incoming requests, contact customers using the number they shared and keep each request status up to date.</p></div><span className="seller-feature-count">{bookingRequests.filter(item => item.status === 'pending').length} pending</span></div>
+        {!bookingRequests.length ? <p className="seller-muted">No booking requests yet. Customers can send a request from your public business profile.</p> : <div className="seller-booking-list">{bookingRequests.map(item => <article className="seller-booking-row" key={item.id}>
+          <div className="seller-booking-main"><div><b>{item.customerName}</b><span>{item.requestType || 'enquiry'}{item.itemName ? ' · ' + item.itemName : ''}</span></div><span className={'seller-booking-status ' + item.status}>{item.status}</span></div>
+          <p>{item.message || 'No extra details provided.'}</p>
+          <div className="seller-booking-meta"><span>{item.requestedDate || 'Date flexible'}{item.requestedTime ? ' · ' + item.requestedTime : ''}</span><a href={'tel:' + String(item.customerPhone || '').replace(/[^\d+]/g, '')}>{item.customerPhone}</a></div>
+          <div className="seller-booking-actions"><a href={'https://wa.me/' + String(item.customerPhone || '').replace(/\D/g, '').replace(/^0/, '234') + '?text=' + encodeURIComponent('Hello ' + item.customerName + ', this is ' + business.name + ' following up on your NaijaShelf request.')} target="_blank" rel="noopener noreferrer"><MessageCircle size={13}/> Message customer</a>
+            {item.status === 'pending' && <><button type="button" onClick={() => changeBookingStatus(item, 'accepted')} disabled={working === item.id}>Accept request</button><button type="button" onClick={() => changeBookingStatus(item, 'declined')} disabled={working === item.id}>Decline</button></>}
+            {item.status === 'accepted' && <button type="button" onClick={() => changeBookingStatus(item, 'completed')} disabled={working === item.id}>Mark completed</button>}
+          </div>
+        </article>)}</div>}
+        <p className="seller-feature-info"><ShieldCheck size={15}/><span>A booking request is not a confirmed appointment or paid order until you contact the customer and agree on the details. NaijaShelf does not collect payment for these requests.</span></p>
       </div>}
     </>}
   </section>;
