@@ -5,6 +5,10 @@
       "destination": "/api/sitemap"
     },
     {
+      "source": "/community",
+      "destination": "/index.html"
+    },
+    {
       "source": "/directory",
       "destination": "/index.html"
     },
