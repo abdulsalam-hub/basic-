@@ -31,7 +31,7 @@ service cloud.firestore {
         isLinkedSeller(businessId) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'name', 'category', 'location', 'city', 'address', 'description',
-          'whatsapp', 'phone', 'website', 'instagram', 'logoUrl', 'coverImage',
+          'whatsapp', 'phone', 'website', 'instagram', 'facebook', 'tiktok', 'youtube', 'linkedin', 'serviceAreas', 'logoUrl', 'coverImage',
           'products', 'hours', 'updatedAt', 'updatedBy'
         ]) &&
         request.resource.data.updatedBy == request.auth.uid &&
@@ -55,7 +55,12 @@ service cloud.firestore {
         request.resource.data.website is string &&
         request.resource.data.website.size() <= 200 &&
         request.resource.data.instagram is string &&
-        request.resource.data.instagram.size() <= 100 &&
+        request.resource.data.instagram.size() <= 200 &&
+        request.resource.data.facebook is string && request.resource.data.facebook.size() <= 200 &&
+        request.resource.data.tiktok is string && request.resource.data.tiktok.size() <= 200 &&
+        request.resource.data.youtube is string && request.resource.data.youtube.size() <= 200 &&
+        request.resource.data.linkedin is string && request.resource.data.linkedin.size() <= 200 &&
+        request.resource.data.serviceAreas is string && request.resource.data.serviceAreas.size() <= 300 &&
         request.resource.data.logoUrl is string &&
         request.resource.data.coverImage is string &&
         request.resource.data.products is list &&
@@ -467,4 +472,104 @@ service cloud.firestore {
     }
 
   }
+
+    // Seller-published news, events and offers shown in the public NaijaShelf community feed.
+    match /businesses/{businessId}/updates/{updateId} {
+      allow read: if isAdmin() || isLinkedSeller(businessId) || (
+        resource.data.status == 'published' &&
+        get(/databases/$(database)/documents/businesses/$(businessId)).data.status == 'approved'
+      );
+      allow create: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        isLinkedSeller(businessId) &&
+        get(/databases/$(database)/documents/businesses/$(businessId)).data.status == 'approved' &&
+        request.resource.data.keys().hasOnly(['businessId', 'businessName', 'sellerUid', 'text', 'type', 'status', 'createdAt']) &&
+        request.resource.data.keys().hasAll(['businessId', 'businessName', 'sellerUid', 'text', 'type', 'status', 'createdAt']) &&
+        request.resource.data.businessId == businessId &&
+        request.resource.data.businessName is string &&
+        request.resource.data.businessName.size() >= 2 &&
+        request.resource.data.businessName.size() <= 100 &&
+        request.resource.data.sellerUid == request.auth.uid &&
+        request.resource.data.text is string &&
+        request.resource.data.text.size() >= 10 &&
+        request.resource.data.text.size() <= 500 &&
+        request.resource.data.type in ['update', 'offer', 'event'] &&
+        request.resource.data.status == 'published' &&
+        request.resource.data.createdAt is timestamp;
+      allow update: if isAdmin() || (
+        request.auth != null &&
+        isLinkedSeller(businessId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'type', 'status', 'updatedAt']) &&
+        request.resource.data.text is string &&
+        request.resource.data.text.size() >= 10 &&
+        request.resource.data.text.size() <= 500 &&
+        request.resource.data.type in ['update', 'offer', 'event'] &&
+        request.resource.data.status in ['published', 'hidden'] &&
+        request.resource.data.updatedAt is timestamp
+      );
+      allow delete: if isAdmin() || isLinkedSeller(businessId);
+      match /likes/{likerUid} {
+        allow read: if true;
+        allow create: if request.auth != null &&
+          request.auth.uid == likerUid &&
+          request.resource.data.keys().hasOnly(['createdAt']) &&
+          request.resource.data.keys().hasAll(['createdAt']) &&
+          request.resource.data.createdAt is timestamp &&
+          get(/databases/$(database)/documents/businesses/$(businessId)/updates/$(updateId)).data.status == 'published' &&
+          get(/databases/$(database)/documents/businesses/$(businessId)).data.status == 'approved';
+        allow update: if false;
+        allow delete: if request.auth != null && request.auth.uid == likerUid;
+      }
+    }
+
+    // Customer booking and enquiry requests. Only the customer and linked seller can read them.
+    match /serviceBookings/{bookingId} {
+      allow create: if request.auth != null &&
+        request.resource.data.keys().hasOnly([
+          'businessId', 'businessName', 'customerUid', 'customerName', 'customerPhone',
+          'requestType', 'itemName', 'requestedDate', 'requestedTime', 'message', 'status', 'createdAt'
+        ]) &&
+        request.resource.data.keys().hasAll([
+          'businessId', 'businessName', 'customerUid', 'customerName', 'customerPhone',
+          'requestType', 'itemName', 'requestedDate', 'requestedTime', 'message', 'status', 'createdAt'
+        ]) &&
+        request.resource.data.businessId is string &&
+        request.resource.data.businessId.size() >= 1 &&
+        request.resource.data.businessId.size() <= 128 &&
+        get(/databases/$(database)/documents/businesses/$(request.resource.data.businessId)).data.status == 'approved' &&
+        request.resource.data.businessName is string &&
+        request.resource.data.businessName.size() >= 2 &&
+        request.resource.data.businessName.size() <= 100 &&
+        request.resource.data.customerUid == request.auth.uid &&
+        request.resource.data.customerName is string &&
+        request.resource.data.customerName.size() >= 2 &&
+        request.resource.data.customerName.size() <= 80 &&
+        request.resource.data.customerPhone is string &&
+        request.resource.data.customerPhone.size() >= 7 &&
+        request.resource.data.customerPhone.size() <= 25 &&
+        request.resource.data.requestType in ['product', 'service', 'general'] &&
+        request.resource.data.itemName is string &&
+        request.resource.data.itemName.size() <= 120 &&
+        request.resource.data.requestedDate is string &&
+        request.resource.data.requestedDate.size() <= 10 &&
+        request.resource.data.requestedTime is string &&
+        request.resource.data.requestedTime.size() <= 5 &&
+        request.resource.data.message is string &&
+        request.resource.data.message.size() <= 500 &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.createdAt is timestamp;
+      allow read: if isAdmin() || (
+        request.auth != null &&
+        (resource.data.customerUid == request.auth.uid || isLinkedSeller(resource.data.businessId))
+      );
+      allow update: if isAdmin() || (
+        request.auth != null &&
+        isLinkedSeller(resource.data.businessId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        request.resource.data.status in ['accepted', 'declined', 'completed'] &&
+        request.resource.data.updatedAt is timestamp
+      );
+      allow delete: if isAdmin();
+    }
+
 }
