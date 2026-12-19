@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { collection, deleteDoc, doc, getDoc, limit, onSnapshot, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { signInAnonymously } from 'firebase/auth';
 import { Heart, MessageCircle, Store, Sparkles, RefreshCw } from 'lucide-react';
 import { db, auth } from './firebase.js';
@@ -79,7 +79,7 @@ function UpdateCard({ item }) {
   </article>;
 }
 
-export function CommunityFeed() {
+export function CommunityFeed({ businesses = [], businessesLoading = false }) {
   const [items, setItems] = useState([]);
   const [followingIds, setFollowingIds] = useState([]);
   const [feedMode, setFeedMode] = useState('all');
@@ -90,33 +90,59 @@ export function CommunityFeed() {
 
   useEffect(() => {
     let active = true;
+
     async function loadCommunityFeed() {
+      if (businessesLoading) {
+        setLoading(true);
+        return;
+      }
+      if (!businesses.length) {
+        setItems([]);
+        setError('');
+        setLoading(false);
+        return;
+      }
+
       setLoading(true);
       setError('');
       try {
-        const endpoint = refreshKey
-          ? '/api/community-feed?refresh=' + refreshKey
-          : '/api/community-feed';
-        const response = await fetch(endpoint, { cache: 'no-store' });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          throw new Error(result.error || 'The community feed could not be loaded.');
-        }
+        // Query each approved business's own updates collection. This uses the
+        // same public rules as its storefront and avoids a collection-group query.
+        const results = await Promise.all(businesses.map(async business => {
+          const snapshot = await getDocs(query(
+            collection(db, 'businesses', business.id, 'updates'),
+            where('status', '==', 'published'),
+            limit(20)
+          ));
+          return snapshot.docs.map(post => ({
+            id: post.id,
+            ...post.data(),
+            businessId: business.id,
+            businessName: post.data().businessName || business.name
+          }));
+        }));
+
+        const rows = results.flat()
+          .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
         if (active) {
-          setItems(Array.isArray(result.posts) ? result.posts : []);
+          setItems(rows);
           setError('');
         }
       } catch (feedError) {
         console.error('Community feed failed:', feedError);
-        if (active) setError(feedError.message || 'The community feed is temporarily unavailable.');
+        if (active) {
+          setError(feedError.code === 'permission-denied'
+            ? 'Public business updates are blocked by Firestore Rules. Publish the latest NaijaShelf rules and reload.'
+            : 'The community feed could not load. Please check your connection and try again.');
+        }
       } finally {
-        if (active) setLoading(false);
+        if (active && !businessesLoading) setLoading(false);
       }
     }
 
     loadCommunityFeed();
     return () => { active = false; };
-  }, [refreshKey]);
+  }, [businesses, businessesLoading, refreshKey]);
 
   useEffect(() => {
     let active = true;
