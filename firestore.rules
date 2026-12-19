@@ -481,7 +481,7 @@ service cloud.firestore {
         request.auth.token.email_verified == true &&
         isLinkedSeller(businessId) &&
         get(/databases/$(database)/documents/businesses/$(businessId)).data.status == 'approved' &&
-        request.resource.data.keys().hasOnly(['businessId', 'businessName', 'sellerUid', 'text', 'type', 'status', 'createdAt']) &&
+        request.resource.data.keys().hasOnly(['businessId', 'businessName', 'sellerUid', 'text', 'type', 'status', 'createdAt', 'imageUrl']) &&
         request.resource.data.keys().hasAll(['businessId', 'businessName', 'sellerUid', 'text', 'type', 'status', 'createdAt']) &&
         request.resource.data.businessId == businessId &&
         request.resource.data.businessName is string &&
@@ -489,8 +489,16 @@ service cloud.firestore {
         request.resource.data.businessName.size() <= 100 &&
         request.resource.data.sellerUid == request.auth.uid &&
         request.resource.data.text is string &&
-        request.resource.data.text.size() >= 10 &&
         request.resource.data.text.size() <= 500 &&
+        (
+          (!request.resource.data.keys().hasAny(['imageUrl']) &&
+            request.resource.data.text.size() >= 10) ||
+          (request.resource.data.keys().hasAny(['imageUrl']) &&
+            request.resource.data.imageUrl is string &&
+            request.resource.data.imageUrl.size() >= 20 &&
+            request.resource.data.imageUrl.size() <= 1000 &&
+            request.resource.data.imageUrl.matches('^https://res\\.cloudinary\\.com/f3sptoih/image/upload/.+'))
+        ) &&
         request.resource.data.type in ['update', 'offer', 'event'] &&
         request.resource.data.status == 'published' &&
         request.resource.data.createdAt is timestamp;
