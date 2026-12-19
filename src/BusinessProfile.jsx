@@ -3,7 +3,7 @@ import { addDoc, collection, doc, getDoc, onSnapshot, query, setDoc, serverTimes
 import { signInAnonymously } from 'firebase/auth';
 import { db, auth } from './firebase.js';
 import './profile.css';
-import { ArrowLeft, ArrowUpRight, BadgeCheck, Flag, Globe, Instagram, Facebook, Youtube, Linkedin, Music2, MapPin, MessageCircle, Phone, Share2, ShieldCheck, ShoppingBag, Store, Star, Clock3, CalendarDays } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, BadgeCheck, Flag, Globe, Instagram, Facebook, Youtube, Linkedin, Music2, MapPin, MessageCircle, Phone, Share2, ShieldCheck, ShoppingBag, Store, Star, Clock3, CalendarDays, House, Compass, Heart, UserRound } from 'lucide-react';
 import { BusinessUpdates } from './CommunityUpdates.jsx';
 
 const dayNames = [
@@ -512,5 +512,11 @@ export default function BusinessProfile({ id, onBack, reviewsOnly = false }) {
       </div><BookingRequest business={business}/><p className="profile-trust"><ShieldCheck size={15}/> {business.isVerified === true ? 'NaijaShelf has verified this business.' : 'This business has been approved for the NaijaShelf directory. Approval does not mean identity verification.'}</p></aside>
     </div>
     <footer className="profile-footer"><a className="brand" href="/" onClick={e=>{e.preventDefault();onBack()}}><span className="brand-mark"><Store size={17}/></span><span>naija<span className="brand-light">shelf</span><i>.</i></span></a><span>Helping great local businesses get discovered.</span></footer>
+    <nav className="profile-bottom-nav" aria-label="Quick navigation">
+      <a href="/"><House size={18}/><small>Home</small></a>
+      <a href="/directory"><Compass size={18}/><small>Explore</small></a>
+      <a href="/#community"><Heart size={18}/><small>Community</small></a>
+      <a href="/seller"><UserRound size={18}/><small>Seller</small></a>
+    </nav>
   </main>;
 }
