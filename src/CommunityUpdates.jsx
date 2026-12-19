@@ -117,6 +117,6 @@ export function BusinessUpdates({ business }) {
     <span className="profile-kicker">FROM THE BUSINESS</span><h2>Latest updates</h2>
     {items.length
       ? <div className="ns-business-updates-list">{items.map(item => <UpdateCard key={item.id} item={item}/>)}</div>
-      : <div className="ns-update-empty"><b>No updates yet</b><span>This business has not shared an update yet. Follow the business to keep it in your NaijaShelf list and check back for new posts.</span></div>}
+      : <div className="ns-update-empty"><b>No updates yet</b><span>This business has not shared an update yet. Follow it to keep up with future posts, then check back here when it shares something new.</span></div>}
   </article>;
 }
