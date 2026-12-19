@@ -203,3 +203,9 @@
 @media(prefers-reduced-motion:reduce){
   .seller-page *{scroll-behavior:auto!important;transition:none!important}
 }
+
+/* App-like seller workspace refinements */
+.seller-page{padding:26px 18px 52px}.seller-card{max-width:900px;border-radius:16px;padding:clamp(19px,3vw,34px);box-shadow:0 14px 48px rgba(34,49,35,.06)}
+.seller-section h2{font-size:16px}.seller-overview{border-radius:13px}.seller-stat-grid article{border-radius:10px}.seller-stat-grid article b{font-size:22px}
+.seller-access-filters{scrollbar-width:none}.seller-access-filters button{font-size:10px}
+@media(max-width:600px){.seller-page{padding:15px 10px 32px}.seller-card{padding:19px 14px;border-radius:13px}.seller-brand{font-size:19px;margin-bottom:25px}.seller-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.seller-stat-grid article:last-child:nth-child(odd){grid-column:1/-1}.seller-dashboard-head{gap:12px}.seller-business-actions{width:100%;flex-wrap:wrap}.seller-business-actions a{flex:1}.seller-section{margin-top:20px;padding-top:17px}}
