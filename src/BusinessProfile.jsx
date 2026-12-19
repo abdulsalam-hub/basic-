@@ -232,18 +232,17 @@ function PublicCatalogue({ business }) {
     }
   ), [business.id]);
 
-  if (!items.length) return null;
   const money = value => Number(value) > 0
     ? new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 }).format(Number(value))
     : 'Contact for price';
   const phone = String(business.whatsapp || business.phone || '').replace(/\D/g, '').replace(/^0/, '234');
   const contactUrl = phone ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent('Hello ' + business.name + ', I found your listing on NaijaShelf and would like to ask about an item in your catalogue.') : '';
 
-  return <article id="catalogue" className="profile-panel profile-catalogue-panel">
+  return <article id="products" className="profile-panel profile-catalogue-panel">
     <span className="profile-kicker">AVAILABLE NOW</span>
     <h2>Products & services</h2>
     <p className="profile-catalogue-intro">Explore selected products and services published by this seller.</p>
-    <div className="public-catalogue-grid">{items.map(item => <article className="public-catalogue-card" key={item.id}>
+    {items.length ? <div className="public-catalogue-grid">{items.map(item => <article className="public-catalogue-card" key={item.id}>
       <img src={item.imageUrl} alt={item.name} loading="lazy" decoding="async"/>
       <div className="public-catalogue-body">
         <span className="public-catalogue-type">{item.type === 'service' ? 'SERVICE' : 'PRODUCT'}</span>
@@ -253,7 +252,7 @@ function PublicCatalogue({ business }) {
         <small><MapPin size={12}/>{item.location}</small>
         {contactUrl && <a href={contactUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={14}/> Enquire on WhatsApp</a>}
       </div>
-    </article>)}</div>
+    </article>)}</div> : <div className="ns-update-empty"><b>No catalogue items published yet</b><span>Contact the business to ask about current products, services, availability and prices.</span></div>}
   </article>;
 }
 
@@ -583,7 +582,7 @@ export default function BusinessProfile({ id, onBack, reviewsOnly = false }) {
         {reviewsOnly ? <CustomerReviews business={business}/> : <>
 
         <article className="profile-panel"><span className="profile-kicker">ABOUT THE BUSINESS</span><h2>Get to know {business.name}</h2><p>{business.description || 'Discover this local business on NaijaShelf. Contact the seller directly to learn more about its products and services.'}</p><small className="profile-freshness">{business.lastConfirmedAt?.toDate ? 'Business details last confirmed on ' + business.lastConfirmedAt.toDate().toLocaleDateString() : 'Business details have not yet been independently reconfirmed by NaijaShelf.'}</small></article>
-        <article id="products" className="profile-panel"><span className="profile-kicker">WHAT THEY OFFER</span><h2>Products & services</h2>
+        <article className="profile-panel"><span className="profile-kicker">WHAT THEY OFFER</span><h2>Products & services</h2>
           {Array.isArray(business.products) && business.products.length ? <div className="profile-products">{business.products.map((product,index)=><span key={index}><ShoppingBag size={15}/>{typeof product === 'string' ? product : product.name || product.title || 'Offering'}</span>)}</div> : <p>Contact the business to ask about available products and services.</p>}
         </article>
         <article className="profile-panel"><span className="profile-kicker">FIND THE BUSINESS</span><h2>Location</h2><p className="profile-location"><MapPin size={17}/>{business.address || business.location || business.city || 'Location not provided'}</p>
