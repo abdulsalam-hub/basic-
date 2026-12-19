@@ -190,13 +190,13 @@ const filtered = useMemo(() => {
   return <div className="site-shell">
     <div className="announcement"><span className="announce-dot" /> Founding seller programme is open <a href="#pricing">See how it works <ArrowUpRight size={13}/></a></div>
     <header className="header">
-      <a className="brand" href="#" aria-label="NaijaShelf home"><span className="brand-mark"><Store size={19}/></span><span>naija<span className="brand-light">shelf</span><i>.</i></span></a>
+      <a className="brand" href="/" aria-label="NaijaShelf home"><span className="brand-mark"><Store size={19}/></span><span>naija<span className="brand-light">shelf</span><i>.</i></span></a>
       <nav id="primary-navigation" aria-label="Main navigation" className={menuOpen ? 'nav nav-open' : 'nav'}>
-        <a href="#discover" onClick={()=>setMenuOpen(false)}>Explore businesses</a>
-        <a href="#how" onClick={()=>setMenuOpen(false)}>How it works</a>
-        <a href="#pricing" onClick={()=>setMenuOpen(false)}>For sellers</a>
+        <a href="/#discover" onClick={()=>setMenuOpen(false)}>Explore businesses</a>
+        <a href="/#how" onClick={()=>setMenuOpen(false)}>How it works</a>
+        <a href="/#pricing" onClick={()=>setMenuOpen(false)}>For sellers</a>
         <a className="seller-portal-nav-link" href="/seller" onClick={()=>setMenuOpen(false)}>Seller login / dashboard <ArrowUpRight size={14}/></a>
-        <a href="#faq" onClick={()=>setMenuOpen(false)}>FAQs</a>
+        <a href="/#faq" onClick={()=>setMenuOpen(false)}>FAQs</a>
       </nav>
       <div className="header-actions"><button className="btn btn-dark btn-small" onClick={()=>setModal(true)}>List your business <ArrowUpRight size={15}/></button></div>
       <button className="mobile-menu" type="button" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
