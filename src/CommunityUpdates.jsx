@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { collection, collectionGroup, deleteDoc, doc, getDoc, limit, onSnapshot, query, serverTimestamp, setDoc, signInAnonymously, where } from 'firebase/firestore';
+import { collection, collectionGroup, deleteDoc, doc, getDoc, limit, onSnapshot, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
+import { signInAnonymously } from 'firebase/auth';
 import { Heart, MessageCircle, Store, Sparkles } from 'lucide-react';
 import { db, auth } from './firebase.js';
 import './community.css';
@@ -39,7 +40,7 @@ function UpdateCard({ item }) {
       const likeRef = doc(db, 'businesses', item.businessId, 'updates', item.id, 'likes', user.uid);
       const existing = await getDoc(likeRef);
       if (existing.exists()) await deleteDoc(likeRef);
-      else await setDoc(likeRef, { uid: user.uid, createdAt: serverTimestamp() });
+      else await setDoc(likeRef, { createdAt: serverTimestamp() });
     } catch (error) {
       console.error('Could not react to update:', error);
       alert('Your reaction could not be saved. Please try again.');
