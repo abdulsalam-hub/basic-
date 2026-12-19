@@ -461,3 +461,64 @@
 @media(prefers-reduced-motion:reduce){
   .business-card,.featured-business-card{transition:none}
 }
+
+/* NaijaShelf app-wide design system: compact type, responsive surfaces and app navigation */
+:root{--ns-ink:#243328;--ns-muted:#778174;--ns-green:#263c2d;--ns-sage:#dfe8ce;--ns-paper:#f7f6f0;--ns-line:#e7e9df;--ns-radius:14px;--ns-shadow:0 12px 36px rgba(34,49,35,.055);font-size:14px}
+html{scroll-padding-top:100px;scroll-behavior:smooth}
+body{font-size:13px;line-height:1.55;background:var(--ns-paper);color:var(--ns-ink);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input,select,textarea{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a7bb83;outline-offset:3px}
+img{max-width:100%}
+.site-shell{min-height:100vh;overflow:clip;padding-bottom:0}
+.header{position:sticky;top:0;z-index:50;height:72px;max-width:none;padding:0 max(24px,calc((100% - 1240px)/2));background:rgba(249,248,242,.94);border-bottom:1px solid rgba(224,226,215,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.brand{font-size:19px;letter-spacing:-.8px}.brand-mark{width:32px;height:32px;border-radius:10px}
+.nav{gap:clamp(16px,2.5vw,30px);font-size:12px}.header-actions{gap:12px}.btn{font-size:12px;padding:12px 16px;border-radius:9px}.btn-small{padding:10px 14px;font-size:11px}
+.announcement{font-size:10px;height:31px}
+.hero{padding:55px 42px 58px;min-height:465px;gap:28px}.hero h1{font-size:clamp(38px,4.5vw,58px);letter-spacing:-2.8px}.hero-sub{font-size:13px;line-height:1.75}.hero-art{transform:scale(.92);transform-origin:center}
+.section{scroll-margin-top:92px}.section h2,.seller-band h2,.final-cta h2{font-size:clamp(30px,3.5vw,43px);letter-spacing:-1.8px}.section-sub{font-size:12px;line-height:1.75}.section-top{gap:20px}
+.category{font-size:11px;padding:9px 13px;border-radius:30px}.business-card,.featured-business-card,.step,.price-card{border-radius:13px}.business-card{box-shadow:0 8px 26px rgba(34,49,35,.045)}.business-card h3,.featured-business-body h3{font-size:14px}.business-card p,.featured-business-body p{font-size:11px;line-height:1.7}
+.footer{font-size:10px}.text-link{font-size:11px}
+.app-bottom-nav{display:none}
+@media(min-width:1500px){.hero,.section,.featured-section,.trust-strip,.footer{max-width:1320px}}
+@media(max-width:900px){
+ .header{padding:0 22px}.nav{gap:15px}.hero{padding:44px 28px;min-height:420px}.hero h1{font-size:clamp(36px,5.3vw,52px)}
+}
+@media(max-width:680px){
+ html{scroll-padding-top:78px}
+ body{font-size:12px}
+ .announcement{height:29px;font-size:9px;gap:6px;padding:0 8px}
+ .header{height:62px;padding:0 16px;gap:10px}
+ .brand{font-size:18px;gap:8px}.brand-mark{width:30px;height:30px}
+ .header-actions{display:none}.mobile-menu{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--ns-line);border-radius:10px;background:#fff}
+ .nav{display:none;position:absolute;top:61px;left:10px;right:10px;padding:10px;background:#fff;border:1px solid var(--ns-line);border-radius:13px;box-shadow:0 16px 40px rgba(28,42,30,.12);align-items:stretch;gap:2px}
+ .nav.nav-open{display:flex;flex-direction:column}
+ .nav a{padding:12px 11px;border-radius:8px;font-size:12px}.nav a:hover{background:#f4f6ef}
+ .hero{display:block;min-height:0;padding:40px 19px 28px}
+ .hero h1{font-size:clamp(35px,10vw,47px);letter-spacing:-2px;line-height:1.08;margin:17px 0 13px}
+ .hero-sub{font-size:12px;line-height:1.75;margin-bottom:18px}
+ .hero-search{padding:6px 6px 6px 11px;gap:8px;border-radius:10px}.hero-search input{font-size:11px}.hero-search button{padding:10px 11px;font-size:10px}
+ .hero-proof{font-size:9px;gap:7px;margin-top:15px;flex-wrap:wrap}
+ .hero-art{height:260px;transform:scale(.72);transform-origin:top center;margin:15px auto -58px;max-width:390px}
+ .trust-strip{margin:10px 15px 20px;padding:13px 14px;gap:10px;flex-wrap:wrap;border-radius:10px}.trust-strip>div{font-size:9px}.strip-divider{display:none}
+ .section{padding-left:17px!important;padding-right:17px!important;scroll-margin-top:74px}
+ .section-top{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+ .section h2,.seller-band h2,.final-cta h2{font-size:30px;letter-spacing:-1.2px;line-height:1.13;margin:11px 0 8px}
+ .section-sub{font-size:11px;line-height:1.7}
+ .category-row{display:flex;overflow-x:auto;gap:7px;padding:2px 0 10px;scrollbar-width:none}.category-row::-webkit-scrollbar{display:none}
+ .category{flex:0 0 auto;font-size:10px;padding:8px 11px}
+ .business-grid,.featured-business-grid,.steps,.price-grid{grid-template-columns:1fr!important;gap:11px}
+ .business-card,.featured-business-card{border-radius:12px}
+ .business-card h3,.featured-business-body h3{font-size:13px}
+ .business-card p,.featured-business-body p{font-size:10px}
+ .directory-pagination{gap:12px;font-size:10px}.directory-pagination button{padding:9px 12px}
+ .footer{padding:24px 18px 100px;display:flex;flex-wrap:wrap;gap:12px}
+ .footer-links{width:100%;display:flex;gap:18px;flex-wrap:wrap}
+ .copyright{width:100%}
+ .app-bottom-nav{position:fixed;z-index:100;left:10px;right:10px;bottom:max(9px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border:1px solid #e7e9df;border-radius:16px;box-shadow:0 8px 30px rgba(28,42,30,.15);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+ .app-bottom-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:43px;border-radius:10px;color:#7d8777}
+ .app-bottom-link span{font-size:19px;line-height:1.1;font-weight:600}.app-bottom-link small{font-size:9px;font-weight:650}
+ .app-bottom-link.active{background:#eef2e6;color:#334b35}
+ .site-shell{padding-bottom:80px}
+}
+@media(max-width:380px){.hero{padding-left:15px;padding-right:15px}.hero h1{font-size:34px}.hero-search button{gap:4px}.app-bottom-nav{left:7px;right:7px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
