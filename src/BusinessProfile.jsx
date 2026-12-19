@@ -416,10 +416,9 @@ export default function BusinessProfile({ id, onBack, reviewsOnly = false }) {
         addressLocality: location,
         addressCountry: 'NG'
       },
-      areaServed: { '@type': 'Country', name: 'Nigeria' },
+      areaServed: business.serviceAreas ? business.serviceAreas.split(',').map(area => area.trim()).filter(Boolean) : { '@type': 'Country', name: 'Nigeria' },
       sameAs: [
-        business.website,
-        business.instagram
+        business.website, business.instagram, business.facebook, business.tiktok, business.youtube, business.linkedin
       ].filter(Boolean)
     };
     const jsonLd = document.createElement('script');
