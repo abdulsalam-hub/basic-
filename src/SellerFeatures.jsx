@@ -29,6 +29,8 @@ export default function SellerFeatures({ user, businesses }) {
   const [bookingRequests, setBookingRequests] = useState([]);
   const [postText, setPostText] = useState('');
   const [postType, setPostType] = useState('update');
+  const [postImageFile, setPostImageFile] = useState(null);
+  const [postImagePreview, setPostImagePreview] = useState('');
   const [subscription, setSubscription] = useState(null);
   const [plan, setPlan] = useState(null);
   const [loadingPlan, setLoadingPlan] = useState(true);
@@ -45,6 +47,16 @@ export default function SellerFeatures({ user, businesses }) {
   const [tab, setTab] = useState('reviews');
 
   const business = businesses.find(item => item.id === businessId) || businesses[0] || null;
+
+  useEffect(() => {
+    if (!postImageFile) {
+      setPostImagePreview('');
+      return undefined;
+    }
+    const previewUrl = URL.createObjectURL(postImageFile);
+    setPostImagePreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [postImageFile]);
   const expiresAt = subscription?.expiresAt?.toDate?.() || null;
   const subscriptionActive = subscription?.status === 'active' && expiresAt && expiresAt > new Date();
   const subscriptionExpired = subscription?.status === 'active' && expiresAt && expiresAt <= new Date();
@@ -306,16 +318,56 @@ export default function SellerFeatures({ user, businesses }) {
     } finally { setWorking(''); }
   }
 
+  async function uploadUpdateImage(file) {
+    if (!file) return '';
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      throw new Error('Choose a JPG, PNG or WebP photo.');
+    }
+    if (file.size > 5 * 1024 * 1024) throw new Error('The photo must be 5 MB or smaller.');
+    const body = new FormData();
+    body.append('file', file);
+    body.append('upload_preset', 'NaijaShelf');
+    body.append('folder', 'naijashelf/updates/' + business.id);
+    const response = await fetch('https://api.cloudinary.com/v1_1/f3sptoih/image/upload', {
+      method: 'POST', body
+    });
+    const result = await response.json();
+    if (!response.ok || !result.secure_url) throw new Error(result?.error?.message || 'Photo upload failed.');
+    return result.secure_url;
+  }
+
   async function publishUpdate(event) {
     event.preventDefault();
     const text = clean(postText);
-    if (text.length < 10 || text.length > 500) { setError('A business update must be between 10 and 500 characters.'); return; }
+    if (text.length > 500 || (text.length < 10 && !postImageFile)) {
+      setError('Add a caption of at least 10 characters, or attach a photo to publish a photo-only post. Captions can be up to 500 characters.');
+      return;
+    }
+    if (postImageFile && !['image/jpeg', 'image/png', 'image/webp'].includes(postImageFile.type)) {
+      setError('Choose a JPG, PNG or WebP photo.');
+      return;
+    }
+    if (postImageFile && postImageFile.size > 5 * 1024 * 1024) {
+      setError('The photo must be 5 MB or smaller.');
+      return;
+    }
     setWorking('post'); setError(''); setNotice('');
     try {
-      await addDoc(collection(db, 'businesses', business.id, 'updates'), { businessId: business.id, businessName: business.name, sellerUid: user.uid, text, type: postType, status: 'published', createdAt: serverTimestamp() });
-      setPostText(''); setPostType('update'); setNotice('Your update is live on the NaijaShelf community feed and your business profile.');
-    } catch (err) { console.error('Business update publish failed:', err); setError(err.code === 'permission-denied' ? 'Publishing was blocked. Confirm your account owns this business and publish the latest Firestore Rules.' : 'Could not publish this update. Please try again.'); }
-    finally { setWorking(''); }
+      const imageUrl = postImageFile ? await uploadUpdateImage(postImageFile) : '';
+      const post = {
+        businessId: business.id, businessName: business.name, sellerUid: user.uid,
+        text, type: postType, status: 'published', createdAt: serverTimestamp()
+      };
+      if (imageUrl) post.imageUrl = imageUrl;
+      await addDoc(collection(db, 'businesses', business.id, 'updates'), post);
+      setPostText(''); setPostType('update'); setPostImageFile(null);
+      setNotice('Your post is live on the NaijaShelf community feed and your business profile.');
+    } catch (err) {
+      console.error('Business update publish failed:', err);
+      setError(err.code === 'permission-denied'
+        ? 'Publishing was blocked. Confirm your account owns this business and publish the latest Firestore Rules.'
+        : err.message || 'Could not publish this post. Please try again.');
+    } finally { setWorking(''); }
   }
 
   async function removeUpdate(item) {
@@ -414,13 +466,23 @@ export default function SellerFeatures({ user, businesses }) {
         <div className="seller-feature-heading"><div><span className="seller-kicker">YOUR BUSINESS VOICE</span><h3>Share news with customers</h3><p>Post launches, new arrivals, special offers, events, milestones or helpful updates. Your posts appear on the NaijaShelf community feed and your business profile.</p></div><span className="seller-feature-count">{updates.length} posts</span></div>
         <form className="seller-update-form" onSubmit={publishUpdate}>
           <label>What would you like customers to know?
-            <textarea required rows="4" minLength="10" maxLength="500" value={postText} onChange={event => setPostText(event.target.value)} placeholder="Tell your customers what is new, what is happening or what they should know…"/>
-            <small>{postText.length}/500 characters</small>
+            <textarea rows="4" maxLength="500" value={postText} onChange={event => setPostText(event.target.value)} placeholder="Write a caption about your product, service, offer or event…"/>
+            <small>{postText.length}/500 characters · A photo can be published with or without a caption</small>
           </label>
-          <div className="seller-update-controls"><select value={postType} onChange={event => setPostType(event.target.value)}><option value="update">Business update</option><option value="offer">Special offer</option><option value="event">Event</option></select><button type="submit" disabled={working === 'post'}><Megaphone size={14}/>{working === 'post' ? 'Publishing…' : 'Publish update'}</button></div>
+          {postImagePreview && <div className="seller-update-image-preview">
+            <img src={postImagePreview} alt="Selected post preview"/>
+            <button type="button" onClick={() => setPostImageFile(null)} aria-label="Remove selected photo"><Trash2 size={14}/> Remove photo</button>
+          </div>}
+          <div className="seller-update-controls">
+            <label className="seller-update-photo-picker"><ImagePlus size={15}/> Add photo
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => setPostImageFile(event.target.files?.[0] || null)}/>
+            </label>
+            <select value={postType} onChange={event => setPostType(event.target.value)}><option value="update">Business update</option><option value="offer">Special offer</option><option value="event">Event</option></select>
+            <button type="submit" disabled={working === 'post'}><Megaphone size={14}/>{working === 'post' ? (postImageFile ? 'Uploading & publishing…' : 'Publishing…') : 'Publish post'}</button>
+          </div>
         </form>
         <div className="seller-catalogue-manage"><h4>Your published updates</h4>
-          {!updates.length ? <p className="seller-muted">You have not shared an update yet. Your first post can introduce your business to customers.</p> : updates.map(item => <article className="seller-update-row" key={item.id}><div><b>{item.type === 'offer' ? 'Special offer' : item.type === 'event' ? 'Event' : 'Business update'}</b><p>{item.text}</p><small>{item.createdAt?.toDate?.().toLocaleDateString() || 'Published recently'} · {item.status}</small></div><button type="button" onClick={() => removeUpdate(item)} disabled={working === item.id}><Trash2 size={14}/> Remove</button></article>)}
+          {!updates.length ? <p className="seller-muted">You have not shared an update yet. Your first post can introduce your business to customers.</p> : updates.map(item => <article className="seller-update-row" key={item.id}><div><b>{item.type === 'offer' ? 'Special offer' : item.type === 'event' ? 'Event' : 'Business update'}</b>{item.imageUrl && <img className="seller-update-row-image" src={item.imageUrl} alt="Published post"/>}<p>{item.text}</p><small>{item.createdAt?.toDate?.().toLocaleDateString() || 'Published recently'} · {item.status}</small></div><button type="button" onClick={() => removeUpdate(item)} disabled={working === item.id}><Trash2 size={14}/> Remove</button></article>)}
         </div>
       </div> : <div className="seller-feature-panel">
         <div className="seller-feature-heading"><div><span className="seller-kicker">CUSTOMER REQUESTS</span><h3>Booking & enquiry management</h3><p>Review incoming requests, contact customers using the number they shared and keep each request status up to date.</p></div><span className="seller-feature-count">{bookingRequests.filter(item => item.status === 'pending').length} pending</span></div>
