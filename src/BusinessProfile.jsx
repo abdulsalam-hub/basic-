@@ -617,7 +617,7 @@ export default function BusinessProfile({ id, onBack, reviewsOnly = false }) {
     <nav className="profile-bottom-nav" aria-label="Quick navigation">
       <a href="/"><House size={18}/><small>Home</small></a>
       <a href="/directory"><Compass size={18}/><small>Explore</small></a>
-      <a href="/#community"><Heart size={18}/><small>Community</small></a>
+      <a href="/community"><Heart size={18}/><small>Community</small></a>
       <a href="/seller"><UserRound size={18}/><small>Seller</small></a>
     </nav>
   </main>;
