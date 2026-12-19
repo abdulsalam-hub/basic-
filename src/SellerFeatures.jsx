@@ -344,7 +344,8 @@ export default function SellerFeatures({ user, businesses }) {
     {!business ? <p className="seller-muted">Link an approved business to access customer trust tools and the product catalogue.</p> : <>
       <div className="seller-feature-tabs">
         <button type="button" className={tab === 'reviews' ? 'active' : ''} onClick={() => setTab('reviews')}><Star size={14}/> Customer reviews</button>
-        <button type="button" className={tab === 'catalogue' ? 'active' : ''} onClick={() => setTab('catalogue')}><Package size={14}/> Products & services</button>        <button type="button" className={tab === 'updates' ? 'active' : ''} onClick={() => setTab('updates')}><Megaphone size={14}/> Business updates</button>
+        <button type="button" className={tab === 'catalogue' ? 'active' : ''} onClick={() => setTab('catalogue')}><Package size={14}/> Products & services</button>
+        <button type="button" className={tab === 'updates' ? 'active' : ''} onClick={() => setTab('updates')}><Megaphone size={14}/> Business updates</button>
         <button type="button" className={tab === 'bookings' ? 'active' : ''} onClick={() => setTab('bookings')}><CalendarDays size={14}/> Bookings ({bookingRequests.filter(item => item.status === 'pending').length})</button>
       </div>
       {error && <p className="seller-error" role="alert">{error}</p>}
