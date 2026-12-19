@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { collection, collectionGroup, deleteDoc, doc, getDoc, limit, onSnapshot, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, limit, onSnapshot, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { signInAnonymously } from 'firebase/auth';
-import { Heart, MessageCircle, Store, Sparkles } from 'lucide-react';
+import { Heart, MessageCircle, Store, Sparkles, RefreshCw } from 'lucide-react';
 import { db, auth } from './firebase.js';
 import './community.css';
 
 const dateLabel = value => {
-  const date = value?.toDate?.();
-  return date ? date.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recently';
+  const date = value?.toDate?.() || (value ? new Date(value) : null);
+  return date && !Number.isNaN(date.getTime())
+    ? date.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })
+    : 'Recently';
 };
 
 let communityVisitorPromise;
@@ -84,22 +86,37 @@ export function CommunityFeed() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [followError, setFollowError] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  useEffect(() => onSnapshot(
-    query(collectionGroup(db, 'updates'), where('status', '==', 'published'), limit(60)),
-    snapshot => {
-      const rows = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-      rows.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
-      setItems(rows);
-      setLoading(false);
+  useEffect(() => {
+    let active = true;
+    async function loadCommunityFeed() {
+      setLoading(true);
       setError('');
-    },
-    err => {
-      console.error('Community feed failed:', err);
-      setError('The community feed is temporarily unavailable.');
-      setLoading(false);
+      try {
+        const endpoint = refreshKey
+          ? '/api/community-feed?refresh=' + refreshKey
+          : '/api/community-feed';
+        const response = await fetch(endpoint, { cache: 'no-store' });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(result.error || 'The community feed could not be loaded.');
+        }
+        if (active) {
+          setItems(Array.isArray(result.posts) ? result.posts : []);
+          setError('');
+        }
+      } catch (feedError) {
+        console.error('Community feed failed:', feedError);
+        if (active) setError(feedError.message || 'The community feed is temporarily unavailable.');
+      } finally {
+        if (active) setLoading(false);
+      }
     }
-  ), []);
+
+    loadCommunityFeed();
+    return () => { active = false; };
+  }, [refreshKey]);
 
   useEffect(() => {
     let active = true;
@@ -140,7 +157,12 @@ export function CommunityFeed() {
   return <section id="community" className="ns-community section" aria-labelledby="ns-community-title">
     <div className="ns-community-heading">
       <div><div className="eyebrow"><span className="eyebrow-line"/> THE NAIJASHELF COMMUNITY</div><h2 id="ns-community-title">Good things are <em>happening.</em></h2><p className="section-sub">Discover updates, launches, offers and events from local businesses. Like what you see? Connect with the people behind it.</p></div>
-      <span className="ns-community-mark"><Sparkles size={18}/> Local stories, real businesses</span>
+      <div className="ns-community-header-actions">
+        <span className="ns-community-mark"><Sparkles size={18}/> Local stories, real businesses</span>
+        <button type="button" className="ns-community-refresh" onClick={() => setRefreshKey(Date.now())} disabled={loading} aria-label="Refresh community posts">
+          <RefreshCw size={14}/> {loading ? 'Loading…' : 'Refresh'}
+        </button>
+      </div>
     </div>
     {loading && <p className="ns-community-empty">Loading business updates…</p>}
     {error && <p className="ns-community-empty">{error}</p>}
