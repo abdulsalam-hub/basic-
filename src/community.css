@@ -11,3 +11,10 @@
 .ns-community-tabs button span{min-width:18px;height:18px;padding:0 5px;display:inline-grid;place-items:center;border-radius:20px;background:#e9eee1;color:#64765b;font-size:9px}
 .ns-community-follow-note{margin:10px 0 0;color:#8c7768;font-size:10px;line-height:1.6}
 @media(max-width:620px){.ns-community-tabs{margin-bottom:13px}.ns-community-tabs button{min-height:33px;padding:0 10px;font-size:9px}}
+
+
+/* Photo-first social posts from local businesses. */
+.ns-update-media{display:block;width:100%;max-height:520px;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin:13px 0 14px;background:#f0f2eb;border:1px solid #edf0e8}
+.ns-update-card:has(.ns-update-media){padding:15px}
+.ns-update-card:has(.ns-update-media) .ns-update-text{min-height:0;margin:0 0 15px;font-size:12px}
+@media(max-width:620px){.ns-update-media{aspect-ratio:4/3;max-height:420px;border-radius:9px;margin:11px 0 12px}.ns-update-card:has(.ns-update-media){padding:13px}}
