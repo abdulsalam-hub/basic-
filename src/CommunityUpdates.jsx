@@ -112,9 +112,11 @@ export function BusinessUpdates({ business }) {
     error => { console.warn('Business updates unavailable:', error); setLoading(false); }
   ), [business.id]);
 
-  if (loading || !items.length) return null;
-  return <article className="profile-panel ns-business-updates">
+  if (loading) return null;
+  return <article id="updates" className="profile-panel ns-business-updates">
     <span className="profile-kicker">FROM THE BUSINESS</span><h2>Latest updates</h2>
-    <div className="ns-business-updates-list">{items.map(item => <UpdateCard key={item.id} item={item}/>)}</div>
+    {items.length
+      ? <div className="ns-business-updates-list">{items.map(item => <UpdateCard key={item.id} item={item}/>)}</div>
+      : <div className="ns-update-empty"><b>No updates yet</b><span>This business has not shared an update yet. Follow the business to keep it in your NaijaShelf list and check back for new posts.</span></div>}
   </article>;
 }
