@@ -10,6 +10,17 @@ const dateLabel = value => {
   return date ? date.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Recently';
 };
 
+let communityVisitorPromise;
+async function getCommunityVisitor() {
+  if (auth.currentUser) return auth.currentUser;
+  if (!communityVisitorPromise) {
+    communityVisitorPromise = signInAnonymously(auth)
+      .then(result => result.user)
+      .finally(() => { communityVisitorPromise = null; });
+  }
+  return communityVisitorPromise;
+}
+
 function UpdateCard({ item }) {
   const [likes, setLikes] = useState(0);
   const [liked, setLiked] = useState(false);
@@ -35,7 +46,7 @@ function UpdateCard({ item }) {
     if (liking) return;
     setLiking(true);
     try {
-      const user = auth.currentUser || (await signInAnonymously(auth)).user;
+      const user = await getCommunityVisitor();
       setUid(user.uid);
       const likeRef = doc(db, 'businesses', item.businessId, 'updates', item.id, 'likes', user.uid);
       const existing = await getDoc(likeRef);
@@ -67,11 +78,14 @@ function UpdateCard({ item }) {
 
 export function CommunityFeed() {
   const [items, setItems] = useState([]);
+  const [followingIds, setFollowingIds] = useState([]);
+  const [feedMode, setFeedMode] = useState('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [followError, setFollowError] = useState('');
 
   useEffect(() => onSnapshot(
-    query(collectionGroup(db, 'updates'), where('status', '==', 'published'), limit(30)),
+    query(collectionGroup(db, 'updates'), where('status', '==', 'published'), limit(60)),
     snapshot => {
       const rows = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
       rows.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
@@ -86,6 +100,42 @@ export function CommunityFeed() {
     }
   ), []);
 
+  useEffect(() => {
+    let active = true;
+    let unsubscribe = () => {};
+
+    async function watchFollows() {
+      try {
+        const user = await getCommunityVisitor();
+        if (!active) return;
+        unsubscribe = onSnapshot(
+          collection(db, 'customerFollows', user.uid, 'businesses'),
+          snapshot => {
+            setFollowingIds(snapshot.docs.map(item => item.id));
+            setFollowError('');
+          },
+          err => {
+            console.warn('Could not load the private following list:', err);
+            setFollowError('Your following list is temporarily unavailable.');
+          }
+        );
+      } catch (err) {
+        console.warn('Could not initialise the following list:', err);
+        if (active) setFollowError('Sign-in is needed to load followed businesses.');
+      }
+    }
+
+    watchFollows();
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  const visibleItems = feedMode === 'following'
+    ? items.filter(item => followingIds.includes(item.businessId))
+    : items;
+
   return <section id="community" className="ns-community section" aria-labelledby="ns-community-title">
     <div className="ns-community-heading">
       <div><div className="eyebrow"><span className="eyebrow-line"/> THE NAIJASHELF COMMUNITY</div><h2 id="ns-community-title">Good things are <em>happening.</em></h2><p className="section-sub">Discover updates, launches, offers and events from local businesses. Like what you see? Connect with the people behind it.</p></div>
@@ -93,8 +143,14 @@ export function CommunityFeed() {
     </div>
     {loading && <p className="ns-community-empty">Loading business updates…</p>}
     {error && <p className="ns-community-empty">{error}</p>}
-    {!loading && !error && !items.length && <div className="ns-community-empty"><b>The community is just getting started.</b><span>Business updates, new offers and local events will appear here as sellers begin sharing.</span></div>}
-    {!!items.length && <div className="ns-community-grid">{items.slice(0, 6).map(item => <UpdateCard key={item.id} item={item}/>)}</div>}
+    {!loading && !error && (items.length > 0 || followingIds.length > 0) && <div className="ns-community-tabs" role="group" aria-label="Choose business updates">
+      <button type="button" className={feedMode === 'all' ? 'active' : ''} onClick={() => setFeedMode('all')} aria-pressed={feedMode === 'all'}>All updates <span>{items.length}</span></button>
+      <button type="button" className={feedMode === 'following' ? 'active' : ''} onClick={() => setFeedMode('following')} aria-pressed={feedMode === 'following'}>Following <span>{followingIds.length}</span></button>
+    </div>}
+    {!loading && !error && !items.length && !followingIds.length && <div className="ns-community-empty"><b>The community is just getting started.</b><span>Business updates, new offers and local events will appear here as sellers begin sharing.</span></div>}
+    {!loading && !error && visibleItems.length > 0 && <div className="ns-community-grid">{visibleItems.slice(0, 6).map(item => <UpdateCard key={item.id} item={item}/>)}</div>}
+    {!loading && !error && !visibleItems.length && feedMode === 'following' && <div className="ns-community-empty"><b>{followingIds.length ? 'No recent updates from businesses you follow' : 'You are not following any businesses yet'}</b><span>{followingIds.length ? 'The businesses you follow have not shared a recent update. Check back soon.' : 'Explore a business profile and choose “Follow updates” to build your personal feed.'}</span></div>}
+    {followError && <p className="ns-community-follow-note" role="status">{followError}</p>}
   </section>;
 }
 
