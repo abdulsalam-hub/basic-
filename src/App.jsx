@@ -3,7 +3,7 @@ import { addDoc, collection, onSnapshot, query as firestoreQuery, where, serverT
 import { db } from './firebase.js';
 import BusinessProfile from './BusinessProfile.jsx';
 import { CommunityFeed } from './CommunityUpdates.jsx';
-import { ArrowRight, ArrowUpRight, BadgeCheck, Check, ChevronDown, CircleHelp, Compass, Menu, Search, ShieldCheck, ShoppingBag, Store, X, Zap, MessageCircle, MapPin, Star } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BadgeCheck, Check, ChevronDown, CircleHelp, Compass, Menu, Search, ShieldCheck, ShoppingBag, Store, X, Zap, MessageCircle, MapPin, Star, House, Heart, UserRound } from 'lucide-react';
 
 const categories = ['All businesses', 'Fashion', 'Food & groceries', 'Beauty', 'Home & living', 'Services'];
 const listings = [
@@ -332,10 +332,10 @@ const filtered = useMemo(() => {
     </main>
 
     <nav className="app-bottom-nav" aria-label="Quick navigation">
-      <a href="/" className={!directoryPage ? 'app-bottom-link active' : 'app-bottom-link'}><span>⌂</span><small>Home</small></a>
-      <a href="/directory" className={directoryPage ? 'app-bottom-link active' : 'app-bottom-link'}><span>⌕</span><small>Explore</small></a>
-      <a href="/#community" className="app-bottom-link"><span>♡</span><small>Community</small></a>
-      <a href="/seller" className="app-bottom-link"><span>♙</span><small>Seller</small></a>
+      <a href="/" className={!directoryPage ? 'app-bottom-link active' : 'app-bottom-link'}><House size={18}/><small>Home</small></a>
+      <a href="/directory" className={directoryPage ? 'app-bottom-link active' : 'app-bottom-link'}><Compass size={18}/><small>Explore</small></a>
+      <a href="/#community" className="app-bottom-link"><Heart size={18}/><small>Community</small></a>
+      <a href="/seller" className="app-bottom-link"><UserRound size={18}/><small>Seller</small></a>
     </nav>
     {!directoryPage && <footer className="footer"><a className="brand footer-brand" href="#"><span className="brand-mark"><Store size={17}/></span><span>naija<span className="brand-light">shelf</span><i>.</i></span></a><span className="footer-copy">A little more local, a lot more connected.</span><div className="footer-links"><a href="#discover">Explore</a><a href="#pricing">For sellers</a><a href="#faq">FAQs</a></div><span className="copyright">© {new Date().getFullYear()} NaijaShelf by abdulsalamdevhub</span></footer>}
 
