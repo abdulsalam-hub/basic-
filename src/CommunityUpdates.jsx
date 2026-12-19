@@ -66,7 +66,8 @@ function UpdateCard({ item }) {
       <div className="ns-update-business"><a href={'/business/' + encodeURIComponent(item.businessId)}>{item.businessName || 'NaijaShelf business'}</a><small>{dateLabel(item.createdAt)} · {item.type === 'offer' ? 'Special offer' : item.type === 'event' ? 'Event' : 'Business update'}</small></div>
       <span className="ns-update-pill">{item.type === 'offer' ? 'Offer' : item.type === 'event' ? 'Event' : 'Update'}</span>
     </div>
-    <p className="ns-update-text">{item.text}</p>
+    {item.imageUrl && <img className="ns-update-media" src={item.imageUrl} alt={item.businessName ? 'Photo shared by ' + item.businessName : 'Business update photo'} loading="lazy" decoding="async"/>}
+    {item.text && <p className="ns-update-text">{item.text}</p>}
     <div className="ns-update-footer">
       <button type="button" className={liked ? 'ns-update-like liked' : 'ns-update-like'} onClick={toggleLike} disabled={liking} aria-label={liked ? 'Unlike this update' : 'Like this update'}>
         <Heart size={16} fill={liked ? 'currentColor' : 'none'}/> {likes} {likes === 1 ? 'like' : 'likes'}
