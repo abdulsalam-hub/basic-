@@ -305,3 +305,22 @@
 
 .profile-bottom-nav{display:none}
 @media(max-width:680px){.profile-bottom-nav{position:fixed;z-index:100;left:10px;right:10px;bottom:max(9px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:7px 6px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border:1px solid #e7e9df;border-radius:16px;box-shadow:0 8px 30px rgba(28,42,30,.15);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}.profile-bottom-nav a{display:flex;min-height:43px;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#748071;font-size:9px;font-weight:650}.profile-bottom-nav a:first-child{color:#334b35}.profile-bottom-nav svg{width:18px;height:18px;stroke-width:1.8}.profile-footer{padding-bottom:100px}}
+
+
+/* Customer journey navigation across a business storefront. */
+.profile-journey-bar{position:sticky;top:0;z-index:45;max-width:1140px;margin:15px auto 0;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid #e5e9df;border-radius:13px;background:rgba(250,251,247,.96);box-shadow:0 8px 24px rgba(33,49,35,.07);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.profile-section-links{display:flex;align-items:center;gap:6px;min-width:0}
+.profile-section-links a{display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:0 13px;border-radius:8px;color:#65715f;font-size:11px;font-weight:750;white-space:nowrap}
+.profile-section-links a:hover,.profile-section-links a:focus-visible{background:#edf1e6;color:#354b37}
+.profile-follow-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+.profile-follow-button{min-height:36px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #dbe3d2;border-radius:8px;background:#fff;color:#536c46;font:inherit;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+.profile-follow-button.is-following{border-color:#d7e1ca;background:#edf3e5;color:#435c3b}
+.profile-follow-button:disabled{opacity:.65;cursor:wait}
+.profile-follow-wrap>small{max-width:160px;color:#8a9183;font-size:9px;line-height:1.4}
+.profile-follow-error{max-width:190px;color:#a34d43;font-size:9px;line-height:1.4}
+.profile-journey-booking{min-height:37px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;background:#2d4933;color:#fff;font-size:10px;font-weight:800;white-space:nowrap}
+.profile-journey-booking:hover{background:#405d43}
+#products,#catalogue,#updates,#reviews,#booking{scroll-margin-top:88px}
+@media(max-width:900px){.profile-journey-bar{margin-left:18px;margin-right:18px;gap:8px}.profile-follow-wrap>small{display:none}}
+@media(max-width:680px){.profile-journey-bar{top:0;margin:10px 10px 0;padding:7px;gap:7px;justify-content:flex-start;overflow-x:auto;border-radius:11px}.profile-section-links{gap:2px}.profile-section-links a{min-height:34px;padding:0 9px;font-size:10px}.profile-follow-button{min-height:34px;padding:0 10px;font-size:9px}.profile-journey-booking{min-height:34px;padding:0 10px;font-size:9px}.profile-follow-wrap{flex-shrink:0}.profile-journey-booking{flex-shrink:0}#products,#catalogue,#updates,#reviews,#booking{scroll-margin-top:76px}}
+@media(prefers-reduced-motion:no-preference){.profile-journey-bar{transition:box-shadow .2s ease}.profile-section-links a,.profile-follow-button,.profile-journey-booking{transition:background .18s ease,color .18s ease,border-color .18s ease}}
