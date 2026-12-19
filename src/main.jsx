@@ -7,6 +7,10 @@ import BusinessProfile from './BusinessProfile.jsx';
 import ReviewInvitePage from './ReviewInvitePage.jsx';
 import './style.css';
 
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(error => console.warn('App offline support unavailable:', error)));
+}
+
 const path = window.location.pathname.replace(/\/$/,'');
 const reviewInviteMatch = path.match(/^\/review\/([^/]+)$/);
 const businessReviewsMatch = path.match(/^\/business\/([^/]+)\/reviews$/);
