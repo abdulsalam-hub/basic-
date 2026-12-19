@@ -39,6 +39,23 @@
     "potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://naijashelf.vercel.app/?query={search_term_string}"},"query-input":"required name=search_term_string"}
   }
   </script>
+  <!-- Metricool website analytics -->
+  <script>
+    function loadScript(callback) {
+      var head = document.getElementsByTagName("head")[0];
+      var script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src = "https://tracker.metricool.com/resources/be.js";
+      script.onreadystatechange = callback;
+      script.onload = callback;
+      head.appendChild(script);
+    }
+    loadScript(function () {
+      if (window.beTracker && typeof window.beTracker.t === "function") {
+        window.beTracker.t({ hash: "ce7df4d314f814ae5e5e1d00396069a6" });
+      }
+    });
+  </script>
 </head>
 <body>
   <div id="root"></div>
