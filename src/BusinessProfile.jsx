@@ -216,7 +216,7 @@ function FollowBusiness({ business }) {
       <Heart size={15} fill={following ? 'currentColor' : 'none'}/>
       {loading ? 'Checking…' : busy ? 'Saving…' : following ? 'Following' : 'Follow updates'}
     </button>
-    <small>{following ? 'You are following this business. Check its profile for new posts.' : 'Follow to keep up with this business’s updates.'}</small>
+    <small>{following ? 'New posts from this business will appear in your Following feed.' : 'Follow to add this business to your Following feed.'}</small>
     {error && <span className="profile-follow-error" role="status">{error}</span>}
   </div>;
 }
