@@ -18,3 +18,18 @@
 .ns-update-card:has(.ns-update-media){padding:15px}
 .ns-update-card:has(.ns-update-media) .ns-update-text{min-height:0;margin:0 0 15px;font-size:12px}
 @media(max-width:620px){.ns-update-media{aspect-ratio:4/3;max-height:420px;border-radius:9px;margin:11px 0 12px}.ns-update-card:has(.ns-update-media){padding:13px}}
+
+
+/* Dedicated Community destination and manual refresh control. */
+.community-page-main{min-height:calc(100vh - 160px);padding:24px 0 110px;background:#f7f6f0}
+.community-page-main .ns-community{max-width:1120px;margin:0 auto;padding:42px 28px 70px}
+.ns-community-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.ns-community-refresh{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 12px;border:1px solid #e2e7dc;border-radius:9px;background:#fff;color:#536b48;font-size:10px;font-weight:750;cursor:pointer}
+.ns-community-refresh:disabled{opacity:.6;cursor:wait}
+@media(max-width:620px){
+  .community-page-main{padding:6px 0 105px}
+  .community-page-main .ns-community{padding:35px 17px 48px}
+  .ns-community-header-actions{justify-content:flex-start;margin-top:14px}
+  .ns-community-mark{margin-top:0}
+  .ns-community-refresh{min-height:35px}
+}
